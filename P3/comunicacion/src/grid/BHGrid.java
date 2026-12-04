@@ -7,7 +7,6 @@ package grid;
 import jade.core.behaviours.Behaviour;
 import common.RunStatus;
 import entorno.EnvironmentGrid;
-import jade.core.behaviours.*;
 import common.CellType;
 import common.Direction;
 import java.util.*;
@@ -54,9 +53,9 @@ public class BHGrid extends Behaviour {
 
             if (grid.runStatus == RunStatus.ACTIVE) {
 
+                Pair<Integer, Integer> objetivo = grid.getTargetPos();
                 Pair<Integer, Integer> position = grid.getPos();
                 ((AgentGrid) myAgent).position = position;
-                Pair<Integer, Integer> objetivo = grid.getTargetPos();
 
                 bumpers = grid.getBumpers();
 
@@ -72,7 +71,7 @@ public class BHGrid extends Behaviour {
                     active_hand = false;
                     wallFollowStartDistance = -1;
                     move(directions[optimalIndex]);
-                    Main.printGUI("[COMPORTAMIENTO]: Se pasa de mano derecha a greedy");
+                    Main.printGUI("[COMPORTAMIENTO]: Se pasa de mano " + hand_decision + " a greedy");
                 } else if (!active_hand && (optimalCellType == CellType.FREE || optimalCellType == CellType.GOAL)) {
                     move(directions[optimalIndex]);
                     Main.printGUI("[COMPORTAMIENTO]: Greedy");

@@ -113,6 +113,7 @@ public class EnvironmentGrid extends Environment {
             if (response != null) {
 
                 this.runStatus = response.runStatus;
+                boolean mapChanged = false;
                 for (int i = 0; i < this.directions_status.size(); i++) {
 
                     int adjRow = this.position.getFirst();
@@ -150,6 +151,10 @@ public class EnvironmentGrid extends Environment {
                     Main.updateMap(grid_map, getAgentMapPosition());
                     Main.updateInfo(this.toString());
                 }
+                if (mapChanged) {
+                    Main.updateMap(grid_map);
+                    Main.updateInfo(this.toString());
+                }
             }
         } else {
             Main.printGUI("[GRID][ERROR] No se pueden leer los bumpers: no hay una run iniciada.");
@@ -170,7 +175,9 @@ public class EnvironmentGrid extends Environment {
                 this.target_pos.setFirst(Integer.valueOf(response.value.get(1).getSecond()) + 1);
                 this.target_pos.setSecond(Integer.valueOf(response.value.get(0).getSecond()) + 1);
 
-                updateGridMap(this.target_pos, CellType.GOAL);
+                if (!this.target_pos.equals(this.position)) {
+                    updateGridMap(this.target_pos, CellType.GOAL);
+                }
             }
         } else {
             Main.printGUI("[GRID][ERROR] No se puede leer el objetivo: no hay una run iniciada.");
