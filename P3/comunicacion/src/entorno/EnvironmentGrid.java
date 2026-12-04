@@ -131,6 +131,7 @@ public class EnvironmentGrid extends Environment {
             if (response != null) {
 
                 this.runStatus = response.runStatus;
+                boolean mapChanged = false;
                 for (int i = 0; i < this.directions_status.size(); i++) {
 
                     int adjRow = this.position.getFirst();
@@ -163,11 +164,13 @@ public class EnvironmentGrid extends Environment {
                         directions_status.set(i, type);
 
                         this.grid_map.get(adjRow).set(adjCol, type);
-
-                        Main.updateMap(grid_map);
-                        Main.updateInfo(this.toString());
+                        mapChanged = true;
 
                     }
+                }
+                if (mapChanged) {
+                    Main.updateMap(grid_map);
+                    Main.updateInfo(this.toString());
                 }
             }
         } else {
@@ -189,7 +192,9 @@ public class EnvironmentGrid extends Environment {
                 this.target_pos.setFirst(Integer.valueOf(response.value.get(1).getSecond()) + 1);
                 this.target_pos.setSecond(Integer.valueOf(response.value.get(0).getSecond()) + 1);
 
-                updateGridMap(this.target_pos, CellType.GOAL);
+                if (!this.target_pos.equals(this.position)) {
+                    updateGridMap(this.target_pos, CellType.GOAL);
+                }
             }
         } else {
             Main.printGUI("[GRID][ERROR] No se puede leer el objetivo: no hay una run iniciada.");
@@ -264,11 +269,13 @@ public class EnvironmentGrid extends Environment {
                                 : " (" + response.reasonCodeAction + ")"));*/
             }
 
-            this.grid_map.get(this.position.getFirst()).set(this.position.getSecond(), CellType.FREE);
-
+            Pair<Integer, Integer> previousPosition = new Pair<>(this.position.getFirst(), this.position.getSecond());
             getPos();
 
+            this.grid_map.get(previousPosition.getFirst()).set(previousPosition.getSecond(), CellType.FREE);
             this.grid_map.get(this.position.getFirst()).set(this.position.getSecond(), CellType.AGENT);
+            Main.updateMap(grid_map);
+            Main.updateInfo(this.toString());
 
         } else {
             Main.printGUI("[GRID][ERROR] No se puede mover el agente: no hay una run iniciada.");

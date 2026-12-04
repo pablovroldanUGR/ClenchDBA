@@ -18,7 +18,7 @@ public class Main {
     
     private static Environment environment;
     private static GUI gui;
-        
+            
     public static RunStatus checkRunStatus(){
         try{
             return environment.checkStatus();
