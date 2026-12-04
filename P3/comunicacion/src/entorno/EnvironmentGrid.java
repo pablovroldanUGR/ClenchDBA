@@ -147,12 +147,11 @@ public class EnvironmentGrid extends Environment {
 
                     directions_status.set(i, type);
                     setCell(adjRow, adjCol, type);
-
-                    Main.updateMap(grid_map, getAgentMapPosition());
-                    Main.updateInfo(this.toString());
+                    mapChanged = true;
                 }
+
                 if (mapChanged) {
-                    Main.updateMap(grid_map);
+                    Main.updateMap(grid_map, getAgentMapPosition());
                     Main.updateInfo(this.toString());
                 }
             }

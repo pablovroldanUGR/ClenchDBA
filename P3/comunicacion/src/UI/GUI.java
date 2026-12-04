@@ -26,6 +26,7 @@ public class GUI extends javax.swing.JFrame {
     private static final Color WALL_CELL = new Color(100, 100, 100);
     private static final Color AGENT_CELL = new Color(255, 35, 47);
     private static final Color GOAL_CELL = new Color(255, 255, 47);
+    private static final Color CELL_BORDER = new Color(45, 55, 70);
     
     private static final Color BACKGROUND = new Color(13, 17, 24);
     private static final Color SURFACE = new Color(27, 35, 47);
@@ -181,6 +182,22 @@ public class GUI extends javax.swing.JFrame {
                             g.fillRect(x, y, w, h);
                         }
                     }
+                }
+
+                // Cada borde compartido se dibuja una sola vez: 201 líneas
+                // horizontales y 201 verticales para el mapa de 200 x 200.
+                g.setColor(CELL_BORDER);
+                int left = (int) Math.round(offsetX);
+                int right = (int) Math.round(offsetX + mapWidth);
+                int top = (int) Math.round(offsetY);
+                int bottom = (int) Math.round(offsetY + mapHeight);
+                for (int c = 0; c <= Main.MAP_COL; c++) {
+                    int x = (int) Math.round(offsetX + c * cellSize);
+                    g.drawLine(x, top, x, bottom);
+                }
+                for (int r = 0; r <= Main.MAP_ROWS; r++) {
+                    int y = (int) Math.round(offsetY + r * cellSize);
+                    g.drawLine(left, y, right, y);
                 }
             }
         };
