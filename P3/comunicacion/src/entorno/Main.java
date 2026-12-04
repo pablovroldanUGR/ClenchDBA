@@ -2,7 +2,7 @@ package entorno;
 
 import UI.GUI;
 import common.CellType;
-import common.Pair;
+import common.Position;
 import common.RunStatus;
 import jade.core.Profile;
 import jade.core.ProfileImpl;
@@ -11,6 +11,7 @@ import jade.wrapper.AgentContainer;
 import jade.wrapper.AgentController;
 import java.util.ArrayList;
 import grid.*;
+import java.util.Map;
 
 public class Main {
     public static final int MAP_COL = 60;
@@ -82,55 +83,37 @@ public class Main {
         }
     }
     
-    public static void updateMap(ArrayList<ArrayList<CellType>> map){
-        if(map != null && !map.isEmpty()){
-            Pair<Integer, Integer> agentPos = new Pair<>();
-            boolean agentFound = false;
-            
-            for(int i = 0; i < map.size() && !agentFound; i++){
-                for(int j = 0; j < map.get(0).size() && !agentFound; j++){
-                    agentFound = map.get(i).get(j) == CellType.AGENT;
-                    if(agentFound){
-                        agentPos.setFirst(j); // x = columnas
-                        agentPos.setSecond(i); // y = filas
-                    }
-                }
-            }
-
-            if(agentPos.getFirst() != null && agentPos.getSecond() != null){
-                int minColMainMap = agentPos.getFirst() - Main.MAP_COL/2;
-                int minRowMainMap = agentPos.getSecond() - Main.MAP_ROWS/2;
-                int currentRowMainMap = minRowMainMap;
-                int currentColMainMap = minColMainMap;
-                
-                ArrayList<ArrayList<CellType>> reducedMap = new ArrayList<>(Main.MAP_ROWS);
-
-                for(int i = 0; i < MAP_ROWS; i++){
-                    reducedMap.add(new ArrayList<>(Main.MAP_COL));
-                    currentColMainMap = minColMainMap;
-
-                    for(int j = 0; j < MAP_COL; j++){
-                        // Booleano fuera de limites
-                        boolean OutOfBounds = currentRowMainMap < 0 || currentRowMainMap >= map.size() || 
-                                              currentColMainMap < 0 || currentColMainMap >= map.get(0).size();
-                        
-                        if(OutOfBounds){
-                            reducedMap.get(i).add(CellType.UNKNOWN);
-                        }
-                        else{
-                            // Pintar mapa del entorno
-                            reducedMap.get(i).add(map.get(currentRowMainMap).get(currentColMainMap));
-                        }
-
-                        currentColMainMap ++;
-                    }
-
-                    currentRowMainMap ++;
-                }
-
-                gui.updateMap(reducedMap);
-            }
+    public static void updateMap(Map<Position, CellType> map, Position agentPos) {
+        if (map == null || agentPos == null || gui == null) {
+            return;
         }
+        
+        
+        //CALCULAMOS VENTANA VISIBLE DE LA GUI
+        int firstVisibleRow = agentPos.getRow() - MAP_ROWS / 2;
+        int firstVisibleCol = agentPos.getCol() - MAP_COL / 2;
+        ArrayList<ArrayList<CellType>> visibleMap = new ArrayList<>(MAP_ROWS);
+
+        for (int viewRow = 0; viewRow < MAP_ROWS; viewRow++) {
+            ArrayList<CellType> row = new ArrayList<>(MAP_COL);
+            int worldRow = firstVisibleRow + viewRow;
+
+            for (int viewCol = 0; viewCol < MAP_COL; viewCol++) {
+                int worldCol = firstVisibleCol + viewCol;
+                CellType cell = CellType.UNKNOWN;
+
+                // Position solo acepta coordenadas no negativas.
+                if (worldRow >= 0 && worldCol >= 0) {
+                    cell = map.getOrDefault(new Position(worldRow, worldCol), CellType.UNKNOWN);
+                }
+
+                row.add(cell);
+            }
+
+            visibleMap.add(row);
+        }
+
+        gui.updateMap(visibleMap);
     }
     
     public static void updateInfo(String info){

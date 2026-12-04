@@ -4,7 +4,10 @@ import api.ResponseLAB;
 import common.Pair;
 import common.CellType;
 import common.Direction;
+import common.Position;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public class EnvironmentGrid extends Environment {
 
@@ -25,7 +28,7 @@ public class EnvironmentGrid extends Environment {
     private int energy_left;
 
     // Representación del entorno
-    private ArrayList<ArrayList<CellType>> grid_map;
+    private Map<Position, CellType> grid_map = new HashMap<>();   //CAMBIO: AHORA ES UN HASHMAP
 
     protected EnvironmentGrid() {
         super();
@@ -37,9 +40,6 @@ public class EnvironmentGrid extends Environment {
         }
         this.target_pos = new Pair<>();
         this.energy_left = -1;
-
-        this.grid_map = new ArrayList<>();
-
     }
 
     protected void resetEnvironment() {
@@ -54,52 +54,34 @@ public class EnvironmentGrid extends Environment {
         grid_map.clear();
     }
 
-    private void initGridMap(Pair<Integer, Integer> new_pos, CellType type, int rows, int cols) {
+    private CellType getCell(int row, int col) {
+        return grid_map.getOrDefault(new Position(row, col), CellType.UNKNOWN);
+    }
 
-        for (int i = 0; i < rows; i++) {
-            ArrayList<CellType> newRow = new ArrayList<>();
-            for (int j = 0; j < cols; j++) {
-                newRow.add(CellType.UNKNOWN);
-            }
-            this.grid_map.add(newRow);
+    private void setCell(int row, int col, CellType type) {
+        Position cellPosition = new Position(row, col);
+        if (type == CellType.UNKNOWN) {
+            grid_map.remove(cellPosition);
+        } else {
+            grid_map.put(cellPosition, type);
         }
+    }
 
+    private Position getAgentMapPosition() {
+        Integer row = position.getFirst();
+        Integer col = position.getSecond();
+        if (row == null || col == null || row < 0 || col < 0) {
+            return null;
+        }
+        return new Position(row, col);
     }
 
     private void updateGridMap(Pair<Integer, Integer> new_pos, CellType type) {
+                
+        this.setCell(new_pos.getFirst(), new_pos.getSecond(), type);
 
-        int desiredRows = new_pos.getFirst() + 2;  // Añade una fila y col para fuera de límites y
-        int desiredCols = new_pos.getSecond() + 2; // otro para pintar el resto del mapa no explorado
-
-        // El mapa está vacío ->
-        if (this.grid_map.isEmpty()) {
-            initGridMap(new_pos, type, desiredRows, desiredCols);
-        }
-        // Metemos filas nuevas si excede las filas
-        while (desiredRows > this.grid_map.size()) {
-
-            ArrayList<CellType> newRow = new ArrayList<>();
-            for (int j = 0; j < this.grid_map.get(0).size(); j++) {
-                newRow.add(CellType.UNKNOWN); // Rellenamos las nuevas filas con UNKNOWN
-            }
-            this.grid_map.add(newRow);
-        }
-
-        // Metemos columnas nuevas si excede las columnas
-        if (desiredCols > this.grid_map.get(0).size()) {
-
-            for (ArrayList<CellType> row : this.grid_map) {
-                while (row.size() < desiredCols) {
-                    row.add(CellType.UNKNOWN);
-                }
-            }
-        }
-
-        this.grid_map.get(new_pos.getFirst()).set(new_pos.getSecond(), type);
-
-        Main.updateMap(grid_map);
+        Main.updateMap(grid_map, getAgentMapPosition());
         Main.updateInfo(this.toString());
-
     }
 
     public Pair<Integer, Integer> getPos() {
@@ -150,24 +132,23 @@ public class EnvironmentGrid extends Environment {
                             adjCol -= 1;
                             break; // 3 = WEST  (Columna anterior)
                     }
-
-                    if (isValidGridPos(new Pair<>(adjRow, adjCol))) {
-                        CellType type = CellType.FREE;
-
-                        if (Boolean.valueOf(response.value.get(i).getSecond())) {
-                            type = CellType.WALL;
-                        } else if (this.grid_map.get(adjRow).get(adjCol) == CellType.GOAL) {
-                            type = CellType.GOAL;
-                        }
-
-                        directions_status.set(i, type);
-
-                        this.grid_map.get(adjRow).set(adjCol, type);
-
-                        Main.updateMap(grid_map);
-                        Main.updateInfo(this.toString());
-
+                    
+                    if (!isValidGridPos(adjRow, adjCol)) {
+                        continue;
                     }
+
+                    CellType type = CellType.FREE;
+                    if (Boolean.valueOf(response.value.get(i).getSecond())) {
+                        type = CellType.WALL;
+                    } else if (getCell(adjRow, adjCol) == CellType.GOAL) {
+                        type = CellType.GOAL;
+                    }
+
+                    directions_status.set(i, type);
+                    setCell(adjRow, adjCol, type);
+
+                    Main.updateMap(grid_map, getAgentMapPosition());
+                    Main.updateInfo(this.toString());
                 }
             }
         } else {
@@ -224,34 +205,23 @@ public class EnvironmentGrid extends Environment {
 
         if (this.runID != -1) {
             String action = "";
-            int addRow = 0;
-            int addCol = 0;
             switch (dir) {
                 case NORTH:
                     action = ACTION_MOVE_NORTH;
-                    addRow = -1;
                     break;
                 case EAST:
                     action = ACTION_MOVE_EAST;
-                    addCol = 1;
                     break;
                 case SOUTH:
                     action = ACTION_MOVE_SOUTH;
-                    addRow = 1;
                     break;
                 case WEST:
                     action = ACTION_MOVE_WEST;
-                    addCol = -1;
                     break;
                 default:
                     Main.printGUI("[GRID][ERROR] Dirección de movimiento no válida: " + dir);
                     return;
             };
-
-            /*if (this.grid_map.get(addRow).get(addCol) == CellType.GOAL) {
-                this.grid_map.get(addRow).set(addCol, CellType.AGENT);
-                this.grid_map.get(this.position.getFirst()).set(addCol, CellType.FREE);
-            }*/
 
             ResponseLAB response = api.executeAction(this.runID, this.ENV_TYPE + action);
 
@@ -264,11 +234,13 @@ public class EnvironmentGrid extends Environment {
                                 : " (" + response.reasonCodeAction + ")"));*/
             }
 
-            this.grid_map.get(this.position.getFirst()).set(this.position.getSecond(), CellType.FREE);
+            Integer oldRow = this.position.getFirst();
+            Integer oldCol = this.position.getSecond();
+            if (oldRow != null && oldCol != null && isValidGridPos(oldRow, oldCol)) {
+                setCell(oldRow, oldCol, CellType.FREE);
+            }
 
             getPos();
-
-            this.grid_map.get(this.position.getFirst()).set(this.position.getSecond(), CellType.AGENT);
 
         } else {
             Main.printGUI("[GRID][ERROR] No se puede mover el agente: no hay una run iniciada.");
@@ -278,7 +250,8 @@ public class EnvironmentGrid extends Environment {
 
     public Pair<Integer, Integer> getPosGrid(Pair<Integer, Integer> pos) {
 
-        if (!isValidGridPos(pos)) {
+        if (pos == null || pos.getFirst() == null || pos.getSecond() == null
+                || !isValidGridPos(pos.getFirst(), pos.getSecond())) {
 
             return null;
         }
@@ -286,22 +259,9 @@ public class EnvironmentGrid extends Environment {
         return new Pair<>(pos.getFirst(), pos.getSecond());
     }
 
-    private boolean isValidGridPos(Pair<Integer, Integer> pos) {
-
-        if (this.grid_map == null || this.grid_map.isEmpty()) {
-
-            return false;
-        }
-        if (pos.getFirst() < 0 || pos.getFirst() >= this.grid_map.size()) {
-
-            return false;
-        }
-        if (pos.getSecond() < 0 || pos.getSecond() >= this.grid_map.get(0).size()) {
-
-            return false;
-        }
-
-        return true;
+    private boolean isValidGridPos(int row, int col) {
+        // Al ser un HashMap, no tiene tamaño máximoá
+        return row >= 0 && col >= 0;
     }
 
     public String toString() {
