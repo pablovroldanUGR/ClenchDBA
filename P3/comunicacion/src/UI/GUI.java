@@ -25,16 +25,16 @@ public class GUI extends javax.swing.JFrame {
     private static final Color MAP_BACKGROUND = new Color(70, 70, 70);
     private static final Color BORDER_MAP_CELL = new Color(45, 55, 70);
     private static final Color UNKNOWN_CELL = new Color(27, 35, 47);
-    private static final Color FREE_CELL = new Color(27, 100, 47);
+    private static final Color FREE_CELL = new Color(27, 187, 47);
     private static final Color WALL_CELL = new Color(100, 100, 100);
-    private static final Color AGENT_CELL = new Color(100, 35, 47);
+    private static final Color AGENT_CELL = new Color(255, 35, 47);
     private static final Color GOAL_CELL = new Color(255, 255, 47);
     
     private static final Color BACKGROUND = new Color(13, 17, 24);
     private static final Color SURFACE = new Color(27, 35, 47);
     private static final Color TEXT = new Color(229, 236, 245);
-    private static final Color GREEN = new Color(31, 160, 110);
-    private static final Color RED = new Color(190, 65, 75);
+    private static final Color GREEN = new Color(31, 255, 110);
+    private static final Color RED = new Color(255, 65, 75);
     
     private static final Color MUTED = new Color(139, 153, 173);
     private static final Color ACCENT = new Color(73, 133, 255);
