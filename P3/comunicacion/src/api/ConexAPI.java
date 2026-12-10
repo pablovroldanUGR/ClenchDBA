@@ -14,6 +14,14 @@ import common.Pair;
 import entorno.Main;
 
 public class ConexAPI {
+    private String api;
+    private String token;
+    
+    public ConexAPI(){
+        this.api = System.getenv("DBA_LAB_URL") + "/api/v1";
+        this.token = System.getenv("DBA_TOKEN");
+    }
+    
     
     /* --------------------------------------------
     RESUMEN FUNCIONAMIENTO METODOS API:
@@ -24,12 +32,10 @@ public class ConexAPI {
        -------------------------------------------- */
     public ArrayList<Pair<Integer, String>> getChallenges(){
         HttpClient http = HttpClient.newHttpClient();
-        String api = System.getenv("DBA_LAB_URL") + "/api/v1";
-        String token = System.getenv("DBA_TOKEN");
 
         HttpRequest discovery = HttpRequest.newBuilder()
-                .uri(URI.create(api + "/challenges"))
-                .header("Authorization", "Bearer " + token)
+                .uri(URI.create(this.api + "/challenges"))
+                .header("Authorization", "Bearer " + this.token)
                 .GET()
                 .build();
         
@@ -69,12 +75,10 @@ public class ConexAPI {
 
     public ResponseLAB getStatus(int runID){
         HttpClient http = HttpClient.newHttpClient();
-        String api = System.getenv("DBA_LAB_URL") + "/api/v1";
-        String token = System.getenv("DBA_TOKEN");
 
         HttpRequest statusRequest = HttpRequest.newBuilder()
-                .uri(URI.create(api + "/runs/" + String.valueOf(runID)))
-                .header("Authorization", "Bearer " + token)
+                .uri(URI.create(this.api + "/runs/" + String.valueOf(runID)))
+                .header("Authorization", "Bearer " + this.token)
                 .GET()
                 .build();
         
@@ -101,13 +105,11 @@ public class ConexAPI {
 
     public ResponseLAB startChallenge(int challengeId){
         HttpClient http = HttpClient.newHttpClient();
-        String api = System.getenv("DBA_LAB_URL") + "/api/v1";
-        String token = System.getenv("DBA_TOKEN");
         String body = "{\"challengeId\":" + challengeId + "}";
 
         HttpRequest start = HttpRequest.newBuilder()
-                .uri(URI.create(api + "/runs"))
-                .header("Authorization", "Bearer " + token)
+                .uri(URI.create(this.api + "/runs"))
+                .header("Authorization", "Bearer " + this.token)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
@@ -135,12 +137,10 @@ public class ConexAPI {
 
     public ResponseLAB getSensor(int runID, String sensorId){
         HttpClient http = HttpClient.newHttpClient();
-        String api = System.getenv("DBA_LAB_URL") + "/api/v1";
-        String token = System.getenv("DBA_TOKEN");
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(api + "/runs/" + String.valueOf(runID) + "/perceptions/" + sensorId))
-                .header("Authorization", "Bearer " + token)
+                .uri(URI.create(this.api + "/runs/" + String.valueOf(runID) + "/perceptions/" + sensorId))
+                .header("Authorization", "Bearer " + this.token)
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build();
         
@@ -167,15 +167,13 @@ public class ConexAPI {
 
     public ResponseLAB executeAction(int runID, String actionCode){
         HttpClient http = HttpClient.newHttpClient();
-        String api = System.getenv("DBA_LAB_URL") + "/api/v1";
-        String token = System.getenv("DBA_TOKEN");
 
         JsonObject body = new JsonObject();
         body.addProperty("actionCode", actionCode);
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(api + "/runs/" + String.valueOf(runID) + "/actions"))
-                .header("Authorization", "Bearer " + token)
+                .uri(URI.create(this.api + "/runs/" + String.valueOf(runID) + "/actions"))
+                .header("Authorization", "Bearer " + this.token)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
                 .build();
@@ -203,12 +201,10 @@ public class ConexAPI {
 
     public ResponseLAB closeChallenge(int runID){
         HttpClient http = HttpClient.newHttpClient();
-        String api = System.getenv("DBA_LAB_URL") + "/api/v1";
-        String token = System.getenv("DBA_TOKEN");
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(api + "/runs/" + String.valueOf(runID)+ "/close"))
-                .header("Authorization", "Bearer " + token)
+                .uri(URI.create(this.api + "/runs/" + String.valueOf(runID)+ "/close"))
+                .header("Authorization", "Bearer " + this.token)
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build();
         
@@ -237,5 +233,39 @@ public class ConexAPI {
         if (response.statusCode() < 200 || response.statusCode() >= 300) {
             throw new java.io.IOException("Error en la API. HTTP " + response.statusCode() + ": " + response.body());
         }        
+    }
+    
+    /*
+    * Método que utilizan los agentes para saber su id, acciones posibles...
+    */
+    public AgentResponse getAgentInfo(int runID, String roleCode){
+        
+        HttpClient http = HttpClient.newHttpClient();
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(this.api + "/challenges/" + String.valueOf(runID)))
+                .header("Authorization", "Bearer " + this.token)
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        
+        try{
+            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            
+            try{
+                validateResponse(responseHTTP);
+            }
+            catch (Exception e){
+                Main.printGUI("[API][ERROR] " + e.getMessage());
+                return null;
+            }
+
+            String responseString = responseHTTP.body();
+
+            return new AgentResponse(roleCode, responseString);
+        }
+        catch (Exception e){
+            Main.printGUI("[API][ERROR] No se pudo cerrar la run " + runID + ": " + e.getMessage());
+            return null;
+        }
     }
 }
