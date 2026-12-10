@@ -26,7 +26,7 @@ public abstract class Environment {
     public static Environment getInstance(String name) {
         if (instance == null) {
             if (name.equalsIgnoreCase("Thermo")) {
-                //instance = new EnvironmentThermo();
+                instance = new EnvironmentThermo();
             } else if (name.equalsIgnoreCase("Grid")) {
                 instance = new EnvironmentGrid();
             } else {

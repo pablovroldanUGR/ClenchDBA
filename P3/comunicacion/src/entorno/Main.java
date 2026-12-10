@@ -11,6 +11,7 @@ import jade.wrapper.AgentContainer;
 import jade.wrapper.AgentController;
 import java.util.ArrayList;
 import grid.*;
+import termostato.*;
 import java.util.Map;
 
 public class Main {
@@ -59,15 +60,28 @@ public class Main {
         AgentContainer agentContainer = rt.createAgentContainer(profile);
         
         try{
-            environment = Environment.getInstance("Grid"); 
-            environment.setChallenge(challengeID);
-            environment.startChallenge();
-            checkRunStatus();
+            if(challengeID == 1){
+                environment = Environment.getInstance("Thermo");  
+                environment.setChallenge(challengeID);
+                environment.startChallenge();
+                checkRunStatus();
+                
+                AgentController thermostatAgent = agentContainer.createNewAgent
+                ("Thermostat", AgentTemp.class.getName(), new Object[]{});
 
-            AgentController gridAgent = agentContainer.createNewAgent
-            ("Grid", AgentGrid.class.getName(), new Object[]{});
+                thermostatAgent.start();                
+            }
+            else if(challengeID > 1 && challengeID < 20){
+                environment = Environment.getInstance("Grid"); 
+                environment.setChallenge(challengeID);
+                environment.startChallenge();
+                checkRunStatus();
 
-            gridAgent.start();
+                AgentController gridAgent = agentContainer.createNewAgent
+                ("Grid", AgentGrid.class.getName(), new Object[]{});
+
+                gridAgent.start();
+            }
         } 
         catch (Exception e){
             Main.printGUI("[MAIN][ERROR] No se pudo iniciar el agente: " + e.getMessage());
