@@ -1,4 +1,6 @@
 package api;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import common.RunStatus;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -26,6 +28,9 @@ public class ResponseLAB {
     public int remainingObjectives;
     public String reasonCode;
     
+    // Datos de los agentes
+    public ArrayList<AgentResponse> agents;
+    
     public ResponseLAB(){
         // Sensores
         this.sensorId = "";
@@ -43,6 +48,9 @@ public class ResponseLAB {
         this.objectivePhase = "";
         this.remainingObjectives = -1;
         this.reasonCode = "";
+        
+        // Agentes
+        this.agents = new ArrayList<>();
     }
      
     public ResponseLAB(String response){
@@ -127,6 +135,44 @@ public class ResponseLAB {
             if (json.has("reasonCode") && !json.get("reasonCode").isJsonNull()) {
                 this.reasonCodeAction = json.get("reasonCode").getAsString();
             }
+
+        } catch (Exception e) {
+            Main.printGUI("[API][ERROR] No se pudo interpretar la respuesta: " + e.getMessage());
+            return;
+        }
+    }
+    
+    /**
+     * Función para formatear los datos de los agentes
+     */
+    public void updateAgents(String jsonResponse){
+        if (jsonResponse == null || jsonResponse.isBlank()) {
+            return;
+        }
+
+        try {
+            JsonObject json = JsonParser.parseString(jsonResponse).getAsJsonObject();
+
+            // Comprobamos que exista el vector "agents" y que sea un JsonArray válido
+            if (json.has("agents") && !json.get("agents").isJsonNull() && json.get("agents").isJsonArray()) {
+                JsonArray agentsArray = json.getAsJsonArray("agents");
+                String currentRoleCode = "";
+                
+                for (JsonElement agentElement : agentsArray){
+                    currentRoleCode = "";
+                    
+                    if (!agentElement.isJsonNull() && agentElement.isJsonObject()) {
+                        JsonObject agentNode = agentElement.getAsJsonObject();
+                        
+                        if(agentNode.has("roleCode") && !agentNode.get("roleCode").isJsonNull()){
+                            currentRoleCode = agentNode.get("roleCode").getAsString();
+                            
+                            this.agents.add(new AgentResponse(currentRoleCode, jsonResponse));
+                        }
+                    }
+                }
+            }
+
         } catch (Exception e) {
             Main.printGUI("[API][ERROR] No se pudo interpretar la respuesta: " + e.getMessage());
             return;
