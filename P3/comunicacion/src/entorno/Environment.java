@@ -1,9 +1,13 @@
 package entorno;
 
+import api.AgentResponse;
 import common.RunStatus;
 import api.ConexAPI;
 import api.ResponseLAB;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 public abstract class Environment {
 
@@ -12,6 +16,8 @@ public abstract class Environment {
     public RunStatus runStatus;
     protected int runID;
     protected int challengeID;
+    
+    private Map<String, AgentResponse> agents = new HashMap<>(); ;
 
     protected Environment() {
         this.runStatus = RunStatus.UNINITALIZED;
@@ -48,6 +54,7 @@ public abstract class Environment {
                 resetEnvironment();
                 this.runID = responseInfo.runId;
                 this.runStatus = responseInfo.runStatus;
+                this.agents = responseInfo.agents;
                 Main.printGUI("[RUN][STARTED] Reto " + this.challengeID + " (run " + this.runID + ")");
             } else {
                 Main.printGUI("[RUN][ERROR] No se pudo iniciar el reto " + this.challengeID + ".");
