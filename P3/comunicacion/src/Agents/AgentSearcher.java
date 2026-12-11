@@ -8,6 +8,10 @@ import entorno.EnviromentChristmasRescue;
 import entorno.Environment;
 import entorno.Main;
 import Behaviours.BHGrid;
+import common.Direction;
+import common.Pair;
+import common.RunStatus;
+import entorno.EnvironmentGrid;
 
 /**
  *
@@ -17,28 +21,47 @@ public class AgentSearcher extends BasicAgent {
     
     private EnviromentChristmasRescue enviroment;
 
+    // Para imprimir mensajes
+    private String name = "[GRID][AGENTE] ";
+    private Direction direction = null;
+    public Pair<Integer, Integer> position = new Pair();
+    public int energy = -1;
     
+    // Conexion al entorno
+    private EnviromentChristmasRescue rescue;
     
+    @Override
     protected void setup() {
+        this.rescue = (EnviromentChristmasRescue) Environment.getInstance("Rescue");
+        
+        energy = rescue.getEnergyLeft();
+        
+        printMessage("Agente Seeker Iniciado");
+        addBehaviour(new BHGrid());
+    }
 
+    public void printMessage(String msg) {
+        Main.printGUI(name + msg);
     }
     
     public EnviromentChristmasRescue getEnvironment(){
-        return this.enviroment;
-    } 
-    
-    public void printMessage(String msg) {
-        Main.printGUI(msg);
+        return this.rescue;
     }
     
+    public Direction getDirection(){
+        return this.direction;
+    }
+
     @Override
     protected void takeDown(){
-        printMessage("--->Agente finalizado<---");
         try{
-            enviroment.closeRun();
+            if (rescue.runStatus == RunStatus.ACTIVE) {
+                rescue.closeRun();
+            }
+            Main.printGUI("[GRID][AGENTE] Finalizado.");
         }
         catch (Exception e){
-            printMessage("Error al terminar la run por parte del agente. Respuesta del entorno: " + e.getMessage());
+            Main.printGUI("[GRID][ERROR] No se pudo cerrar la run: " + e.getMessage());
         }
     }
 }

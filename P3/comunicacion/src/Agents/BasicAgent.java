@@ -13,4 +13,5 @@ import jade.core.Agent;
  */
 public abstract class BasicAgent extends Agent{
     public AgentResponse AgentData;
+    
 }
