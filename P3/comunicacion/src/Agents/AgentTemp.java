@@ -1,9 +1,10 @@
-package termostato;
+package Agents;
 
 import entorno.Environment;
 import entorno.EnvironmentThermo;
 import entorno.Main;
 import jade.core.Agent;
+import Behaviours.BHThermo;
 
 public class AgentTemp extends Agent {
     // Para imprimir mensajes

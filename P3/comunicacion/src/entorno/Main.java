@@ -1,5 +1,7 @@
 package entorno;
 
+import Agents.AgentTemp;
+import Agents.AgentGrid;
 import UI.GUI;
 import common.CellType;
 import common.Position;
@@ -10,8 +12,6 @@ import jade.core.Runtime;
 import jade.wrapper.AgentContainer;
 import jade.wrapper.AgentController;
 import java.util.ArrayList;
-import grid.*;
-import termostato.*;
 import java.util.Map;
 
 public class Main {

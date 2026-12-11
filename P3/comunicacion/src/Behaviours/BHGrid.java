@@ -2,8 +2,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package grid;
+package Behaviours;
 
+import Agents.AgentGrid;
 import jade.core.behaviours.Behaviour;
 import common.RunStatus;
 import entorno.EnvironmentGrid;

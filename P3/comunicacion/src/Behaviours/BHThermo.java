@@ -1,5 +1,6 @@
-package termostato;
+package Behaviours;
 
+import Agents.AgentTemp;
 import common.RunStatus;
 import entorno.EnvironmentThermo;
 import entorno.Main;
