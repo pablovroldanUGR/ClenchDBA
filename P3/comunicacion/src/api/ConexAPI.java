@@ -127,11 +127,12 @@ public class ConexAPI {
             
             ResponseLAB agents = getAgentInfo(challengeId);
             
-            
             String responseString = responseHTTP.body();
             ResponseLAB response = new ResponseLAB(responseString);
             
-            response.agents = agents.agents;
+            if (agents != null) {
+                response.agents = agents.agents;
+            }
             
             return response;
         }
@@ -248,10 +249,10 @@ public class ConexAPI {
         HttpClient http = HttpClient.newHttpClient();
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(this.api + "/challenges/" + String.valueOf(challengeID)))
-                .header("Authorization", "Bearer " + this.token)
-                .POST(HttpRequest.BodyPublishers.noBody())
-                .build();
+            .uri(URI.create(this.api + "/challenges/" + String.valueOf(challengeID)))
+            .header("Authorization", "Bearer " + this.token)
+            .GET()
+            .build();
         
         try{
             HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());

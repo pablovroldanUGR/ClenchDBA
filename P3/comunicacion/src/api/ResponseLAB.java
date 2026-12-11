@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import common.Pair;
 import entorno.Main;
 
@@ -29,7 +30,7 @@ public class ResponseLAB {
     public String reasonCode;
     
     // Datos de los agentes
-    public ArrayList<AgentResponse> agents;
+    public HashMap<String, AgentResponse> agents;
     
     public ResponseLAB(){
         // Sensores
@@ -50,7 +51,7 @@ public class ResponseLAB {
         this.reasonCode = "";
         
         // Agentes
-        this.agents = new ArrayList<>();
+        this.agents = new HashMap<>();
     }
      
     public ResponseLAB(String response){
@@ -158,6 +159,7 @@ public class ResponseLAB {
                 JsonArray agentsArray = json.getAsJsonArray("agents");
                 String currentRoleCode = "";
                 
+                this.agents.clear();
                 for (JsonElement agentElement : agentsArray){
                     currentRoleCode = "";
                     
@@ -167,7 +169,7 @@ public class ResponseLAB {
                         if(agentNode.has("roleCode") && !agentNode.get("roleCode").isJsonNull()){
                             currentRoleCode = agentNode.get("roleCode").getAsString();
                             
-                            this.agents.add(new AgentResponse(currentRoleCode, jsonResponse));
+                            this.agents.put(currentRoleCode, new AgentResponse(currentRoleCode, jsonResponse));
                         }
                     }
                 }
