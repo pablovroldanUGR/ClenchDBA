@@ -4,6 +4,7 @@
  */
 package Agents;
 
+import Behaviours.BHRudolph;
 import entorno.EnviromentChristmasRescue;
 import entorno.Main;
 
@@ -16,7 +17,7 @@ public class AgentRudolph extends BasicAgent {
     private EnviromentChristmasRescue enviroment;
     
     protected void setup() {
-
+        addBehaviour(new BHRudolph());
     }
     
     public EnviromentChristmasRescue getEnvironment(){

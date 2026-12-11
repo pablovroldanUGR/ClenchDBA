@@ -5,20 +5,13 @@
 package Behaviours;
 import jade.core.behaviours.CyclicBehaviour;
 import jade.lang.acl.ACLMessage;
-import common.RunStatus;
-import java.util.*;
-import entorno.Main;
-import jade.core.AID;
 
 /**
  *
  * @author yeray
  */
 public class BHElf extends CyclicBehaviour {
-    
-    private int searcherId = Integer.parseInt(System.getenv("DBA_SEARCHER_TYPE_ID"));
-    private int conversationId = -1;
-    
+        
     private static final String Z_START = "Bro ";
     private static final String Z_END = " En Plan";
     private static final String FI_TO_SANTA_START = "Rakas Joulupukki ";

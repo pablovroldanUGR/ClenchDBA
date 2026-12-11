@@ -13,7 +13,7 @@ import Behaviours.BHGrid;
  *
  * @author neocofias1258
  */
-public class AgentSeeker extends BasicAgent {
+public class AgentSearcher extends BasicAgent {
     
     private EnviromentChristmasRescue enviroment;
 
