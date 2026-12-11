@@ -9,6 +9,7 @@ import Agents.BasicAgent;
 import entorno.EnviromentChristmasRescue;
 import entorno.Environment;
 import entorno.Main;
+import Behaviours.BHElf;
 
 /**
  *
@@ -22,7 +23,7 @@ public class AgentElf extends BasicAgent {
     
     
     protected void setup() {
-
+        addBehaviour(new BHElf());
     }
     
     public EnviromentChristmasRescue getEnvironment(){

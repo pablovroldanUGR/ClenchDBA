@@ -39,7 +39,10 @@ public class BHElf extends CyclicBehaviour {
         
          String translated = translate(request.getContent());
         
-        ACLMessage msg = new ACLMessage(ACLMessage.INFORM);
+        ACLMessage reply = request.createReply();
+        reply.setPerformative(ACLMessage.INFORM);
+        reply.setContent(translated);
+        myAgent.send(reply);
     }
     
     private String translate(String message){
