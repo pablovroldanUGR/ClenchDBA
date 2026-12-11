@@ -124,10 +124,17 @@ public class ConexAPI {
                 Main.printGUI("[API][ERROR] " + e.getMessage());
                 return null;
             }
-
+            
+            ResponseLAB agents = getAgentInfo(challengeId);
+            
             String responseString = responseHTTP.body();
-
-            return new ResponseLAB(responseString);
+            ResponseLAB response = new ResponseLAB(responseString);
+            
+            if (agents != null) {
+                response.agents = agents.agents;
+            }
+            
+            return response;
         }
         catch (Exception e){
             Main.printGUI("[API][ERROR] No se pudo iniciar el reto " + challengeId + ": " + e.getMessage());
@@ -238,15 +245,14 @@ public class ConexAPI {
     /*
     * Método que utilizan los agentes para saber su id, acciones posibles...
     */
-    public AgentResponse getAgentInfo(int runID, String roleCode){
-        
+    public ResponseLAB getAgentInfo(int challengeID){
         HttpClient http = HttpClient.newHttpClient();
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(this.api + "/challenges/" + String.valueOf(runID)))
-                .header("Authorization", "Bearer " + this.token)
-                .POST(HttpRequest.BodyPublishers.noBody())
-                .build();
+            .uri(URI.create(this.api + "/challenges/" + String.valueOf(challengeID)))
+            .header("Authorization", "Bearer " + this.token)
+            .GET()
+            .build();
         
         try{
             HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
@@ -261,10 +267,13 @@ public class ConexAPI {
 
             String responseString = responseHTTP.body();
 
-            return new AgentResponse(roleCode, responseString);
+            ResponseLAB response = new ResponseLAB();
+            response.updateAgents(responseString);
+            
+            return response;
         }
         catch (Exception e){
-            Main.printGUI("[API][ERROR] No se pudo cerrar la run " + runID + ": " + e.getMessage());
+            Main.printGUI("[API][ERROR] No se pudo obtener la información de la run " + challengeID + ": " + e.getMessage());
             return null;
         }
     }
