@@ -14,8 +14,6 @@ import entorno.Main;
 public class AgentSanta extends BasicAgent {
     
     private EnviromentChristmasRescue enviroment;
-
-    
     
     protected void setup() {
 
@@ -26,7 +24,7 @@ public class AgentSanta extends BasicAgent {
     } 
     
     public void printMessage(String msg) {
-        Main.printGUI(msg);
+        Main.printGUI(super.AgentData.roleCode + msg);
     }
     
     @Override

@@ -24,7 +24,7 @@ public class AgentRudolph extends BasicAgent {
     } 
     
     public void printMessage(String msg) {
-        Main.printGUI(msg);
+        Main.printGUI(super.AgentData.roleCode + msg);
     }
     
     @Override
