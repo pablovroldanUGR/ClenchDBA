@@ -10,16 +10,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class EnviromentChristmasRescue extends Environment {
-
-    private final String ENV_TYPE = "grid.";
-    private final String SENSOR_POSITION = "position";
-    private final String SENSOR_BUMPERS = "bumpers";
-    private final String SENSOR_TAGET_POS = "target";
-    private final String SENSOR_ENERGY = "energy";
-    private final String ACTION_MOVE_NORTH = "move.north";
-    private final String ACTION_MOVE_EAST = "move.east";
-    private final String ACTION_MOVE_WEST = "move.west";
-    private final String ACTION_MOVE_SOUTH = "move.south";
+    
+    // NOMBRE DE ROLES HARDCODEADES
+    private final String PRINCIPAL = "PRINCIPAL";
+    private final String SANTA = "SANTA";
+    private final String RUDOLPH = "RUDOLPH";
+    
 
     // Estado del entorno
     private Pair<Integer, Integer> position;
@@ -28,7 +24,7 @@ public class EnviromentChristmasRescue extends Environment {
     private int energy_left;
 
     // Representación del entorno
-    private Map<Position, CellType> grid_map = new HashMap<>();   //CAMBIO: AHORA ES UN HASHMAP
+    private Map<Position, CellType> grid_map = new HashMap<>();   //Cambios con respecto a grid: hashmap con posicion y tipo de casilla
 
     protected EnviromentChristmasRescue() {
         super();
@@ -53,7 +49,8 @@ public class EnviromentChristmasRescue extends Environment {
         this.energy_left = -1;
         grid_map.clear();
     }
-
+    
+    
     private CellType getCell(int row, int col) {
         return grid_map.getOrDefault(new Position(row, col), CellType.UNKNOWN);
     }
