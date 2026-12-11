@@ -4,10 +4,41 @@
  */
 package Agents;
 
+import entorno.EnviromentChristmasRescue;
+import entorno.Environment;
+import entorno.Main;
+import Behaviours.BHGrid;
+
 /**
  *
  * @author neocofias1258
  */
 public class AgentSeeker extends BasicAgent {
     
+    private EnviromentChristmasRescue enviroment;
+
+    
+    
+    protected void setup() {
+
+    }
+    
+    public EnviromentChristmasRescue getEnvironment(){
+        return this.enviroment;
+    } 
+    
+    public void printMessage(String msg) {
+        Main.printGUI(msg);
+    }
+    
+    @Override
+    protected void takeDown(){
+        printMessage("--->Agente finalizado<---");
+        try{
+            enviroment.closeRun();
+        }
+        catch (Exception e){
+            printMessage("Error al terminar la run por parte del agente. Respuesta del entorno: " + e.getMessage());
+        }
+    }
 }
