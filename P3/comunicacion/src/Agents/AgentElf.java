@@ -12,5 +12,7 @@ import Agents.BasicAgent;
  * @author neocofias1258
  */
 public class AgentElf extends BasicAgent {
-    
+    protected void setup() {
+
+    }
 }

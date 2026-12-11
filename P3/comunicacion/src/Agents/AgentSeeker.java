@@ -9,5 +9,7 @@ package Agents;
  * @author neocofias1258
  */
 public class AgentSeeker extends BasicAgent {
-    
+    protected void setup() {
+
+    }    
 }

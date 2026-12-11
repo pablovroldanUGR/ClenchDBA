@@ -9,5 +9,7 @@ package Agents;
  * @author neocofias1258
  */
 public class AgentSanta extends BasicAgent {
-    
+    protected void setup() {
+
+    }    
 }
