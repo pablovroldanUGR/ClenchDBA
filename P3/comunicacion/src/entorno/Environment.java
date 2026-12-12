@@ -111,5 +111,5 @@ public abstract class Environment {
         return this.runStatus;
     }
     
-    public abstract void getActionsAndSensors();
+    protected abstract void getActionsAndSensors();
 }

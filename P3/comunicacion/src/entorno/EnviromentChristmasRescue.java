@@ -11,21 +11,30 @@ import java.util.Map;
 import api.AgentResponse;
 
 public class EnviromentChristmasRescue extends Environment {
-    
+
     // NOMBRE DE ROLES
-    private String SEEKER = "PRINCIPAL";
-    private String SANTA = "SANTA";
-    private String RUDOLPH = "RUDOLPH";
-    
+    private String ROL_SEEKER = "PRINCIPAL";
+    private String ROL_SANTA = "SANTA";
+    private String ROL_RUDOLPH = "RUDOLPH";
+
     // BUSCADOR
-    private String 
-    private String
-    private String
-    private String
-            
-    private String
-    private String
-    private String
+    private String ACTION_MOVE_EAST = "";
+    private String ACTION_MOVE_NORTH = "";
+    private String ACTION_MOVE_SOUTH = "";
+    private String ACTION_MOVE_WEST = "";
+
+    private String SENSOR_BUMPERS = "";
+    private String SENSOR_ENERGY = "";
+    private String SENSOR_POSITION = "";
+
+    // SANTA
+    private String ACTION_DELIVER = "";
+    private String ACTION_VALIDATE = "";
+
+    // RUDOLPH
+    private String ACTION_NEXT_OBJECTIVE = "";
+
+    private String SENSOR_GET_OBJECTIVE = "";
 
     // Estado del entorno
     private Pair<Integer, Integer> position;
@@ -34,7 +43,7 @@ public class EnviromentChristmasRescue extends Environment {
     private int energy_left;
 
     // Representación del entorno
-    private Map<Position, CellType> grid_map = new HashMap<>();   //Cambios con respecto a grid: hashmap con posicion y tipo de casilla
+    private Map<Pair<Integer, Integer>, CellType> grid_map = new HashMap<>();   //Cambios con respecto a grid: hashmap con posicion y tipo de casilla
 
     protected EnviromentChristmasRescue() {
         super();
@@ -59,13 +68,13 @@ public class EnviromentChristmasRescue extends Environment {
         this.energy_left = -1;
         grid_map.clear();
     }
-    
+
     private CellType getCell(int row, int col) {
-        return grid_map.getOrDefault(new Position(row, col), CellType.UNKNOWN);
+        return grid_map.getOrDefault(new Pair<>(row, col), CellType.UNKNOWN);
     }
 
     private void setCell(int row, int col, CellType type) {
-        Position cellPosition = new Position(row, col);
+        Pair<Integer, Integer> cellPosition = new Pair<>(row, col);
         if (type == CellType.UNKNOWN) {
             grid_map.remove(cellPosition);
         } else {
@@ -73,17 +82,17 @@ public class EnviromentChristmasRescue extends Environment {
         }
     }
 
-    private Position getAgentMapPosition() {
+    private Pair<Integer, Integer> getAgentMapPosition() {
         Integer row = position.getFirst();
         Integer col = position.getSecond();
         if (row == null || col == null || row < 0 || col < 0) {
             return null;
         }
-        return new Position(row, col);
+        return new Pair<>(row, col);
     }
 
     private void updateGridMap(Pair<Integer, Integer> new_pos, CellType type) {
-                
+
         this.setCell(new_pos.getFirst(), new_pos.getSecond(), type);
 
         Main.updateMap(grid_map, getAgentMapPosition());
@@ -139,7 +148,7 @@ public class EnviromentChristmasRescue extends Environment {
                             adjCol -= 1;
                             break; // 3 = WEST  (Columna anterior)
                     }
-                    
+
                     if (!isValidGridPos(adjRow, adjCol)) {
                         continue;
                     }
@@ -199,8 +208,8 @@ public class EnviromentChristmasRescue extends Environment {
             if (response != null) {
 
                 this.runStatus = response.runStatus;
-                
-                if(response.value.get(0).getSecond().toString().equals("FINITE")){
+
+                if (response.value.get(0).getSecond().toString().equals("FINITE")) {
                     this.energy_left = Integer.valueOf(response.value.get(1).getSecond());
                 }
             } else {
@@ -214,7 +223,7 @@ public class EnviromentChristmasRescue extends Environment {
     }
 
     public void move(Direction dir) {
-        
+
         if (this.runID != -1) {
             AgentResponse agent = super.agents.get(SEEKER);
             String action = "";
@@ -283,14 +292,62 @@ public class EnviromentChristmasRescue extends Environment {
                 + "Posición Objetivo : [ " + this.target_pos.getFirst() + " ][ " + this.target_pos.getSecond() + " ]\n"
                 + "Energía: " + this.energy_left;
     }
-    
+
     @Override
-    public void startChallenge(){
+    public void startChallenge() {
         super.setChallenge(challengeID);
-        
+        getActionsAndSensors();
     }
-    
-    public void getActionsAndSensors(){
-        
+
+    protected void getActionsAndSensors() {
+        for (String key : super.agents.keySet()) {
+            if (key.equals(ROL_SEEKER)) {
+                for (String code : super.agents.get(key).actionCodes) {
+                    if (code.contains("north")) {
+                        ACTION_MOVE_NORTH = code;
+                    } else if (code.contains("south")) {
+                        ACTION_MOVE_SOUTH = code;
+                    } else if (code.contains("east")) {
+                        ACTION_MOVE_EAST = code;
+                    } else if (code.contains("west")) {
+                        ACTION_MOVE_WEST = code;
+                    }
+                }
+
+                for (String code : super.agents.get(key).sensorCodes) {
+                    if (code.contains("position")) {
+                        SENSOR_POSITION = code;
+                    } else if (code.contains("bumpers")) {
+                        SENSOR_BUMPERS = code;
+                    } else if (code.contains("energy")) {
+                        SENSOR_ENERGY = code;
+                    }
+                }
+            } else if (key.equals(ROL_RUDOLPH)) {
+                for (String code : super.agents.get(key).actionCodes) {
+                    if(code.contains("next-objective")){
+                        ACTION_NEXT_OBJECTIVE = code;
+                    } 
+                }
+
+                for (String code : super.agents.get(key).sensorCodes) {
+                    if(code.contains("objective")){
+                        SENSOR_GET_OBJECTIVE = code;
+                    }
+                }
+            } else if (key.equals(ROL_SANTA)) {
+                for (String code : super.agents.get(key).actionCodes) {
+                    if(code.contains("deliver")){
+                        ACTION_DELIVER = code;
+                    } else if (code.contains("validate")) {
+                        ACTION_VALIDATE = code;
+                    }
+                }
+
+                for (String code : super.agents.get(key).sensorCodes) {
+                    // santa no tiene sensores
+                }
+            }
+        }
     }
 }

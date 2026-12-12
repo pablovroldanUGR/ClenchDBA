@@ -4,7 +4,7 @@ import Agents.AgentTemp;
 import Agents.AgentGrid;
 import UI.GUI;
 import common.CellType;
-import common.Position;
+import common.Pair;
 import common.RunStatus;
 import jade.core.Profile;
 import jade.core.ProfileImpl;
@@ -97,15 +97,15 @@ public class Main {
         }
     }
     
-    public static void updateMap(Map<Position, CellType> map, Position agentPos) {
+    public static void updateMap(Map<Pair<Integer, Integer>, CellType> map, Pair<Integer, Integer> agentPos) {
         if (map == null || agentPos == null || gui == null) {
             return;
         }
         
         
         //CALCULAMOS VENTANA VISIBLE DE LA GUI
-        int firstVisibleRow = agentPos.getRow() - MAP_ROWS / 2;
-        int firstVisibleCol = agentPos.getCol() - MAP_COL / 2;
+        int firstVisibleRow = agentPos.getFirst()- MAP_ROWS / 2;
+        int firstVisibleCol = agentPos.getSecond()- MAP_COL / 2;
         ArrayList<ArrayList<CellType>> visibleMap = new ArrayList<>(MAP_ROWS);
 
         for (int viewRow = 0; viewRow < MAP_ROWS; viewRow++) {
@@ -118,7 +118,7 @@ public class Main {
 
                 // Position solo acepta coordenadas no negativas.
                 if (worldRow >= 0 && worldCol >= 0) {
-                    cell = map.getOrDefault(new Position(worldRow, worldCol), CellType.UNKNOWN);
+                    cell = map.getOrDefault(new Pair<>(worldRow, worldCol), CellType.UNKNOWN);
                 }
 
                 row.add(cell);

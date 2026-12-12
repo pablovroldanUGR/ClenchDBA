@@ -5,7 +5,6 @@ import api.ResponseLAB;
 import common.Pair;
 import common.CellType;
 import common.Direction;
-import common.Position;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -32,7 +31,7 @@ public class EnvironmentGrid extends Environment {
     private int energy_left;
 
     // Representación del entorno
-    private Map<Position, CellType> grid_map = new HashMap<>();   //CAMBIO: AHORA ES UN HASHMAP
+    private Map<Pair<Integer, Integer>, CellType> grid_map = new HashMap<>();   //CAMBIO: AHORA ES UN HASHMAP
 
     protected EnvironmentGrid() {
         super();
@@ -59,11 +58,11 @@ public class EnvironmentGrid extends Environment {
     }
 
     private CellType getCell(int row, int col) {
-        return grid_map.getOrDefault(new Position(row, col), CellType.UNKNOWN);
+        return grid_map.getOrDefault(new Pair<>(row, col), CellType.UNKNOWN);
     }
 
     private void setCell(int row, int col, CellType type) {
-        Position cellPosition = new Position(row, col);
+        Pair<Integer, Integer> cellPosition = new Pair<>(row, col);
         if (type == CellType.UNKNOWN) {
             grid_map.remove(cellPosition);
         } else {
@@ -71,13 +70,13 @@ public class EnvironmentGrid extends Environment {
         }
     }
 
-    private Position getAgentMapPosition() {
+    private Pair<Integer, Integer> getAgentMapPosition() {
         Integer row = position.getFirst();
         Integer col = position.getSecond();
         if (row == null || col == null || row < 0 || col < 0) {
             return null;
         }
-        return new Position(row, col);
+        return new Pair<>(row, col);
     }
 
     private void updateGridMap(Pair<Integer, Integer> new_pos, CellType type) {
