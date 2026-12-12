@@ -4,7 +4,6 @@ import api.ResponseLAB;
 import common.Pair;
 import common.CellType;
 import common.Direction;
-import common.Position;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -38,33 +37,24 @@ public class EnviromentChristmasRescue extends Environment {
 
     // Estado del entorno
     private Pair<Integer, Integer> position;
-    private ArrayList<CellType> directions_status; // 0 = north, 1 = east, 2 = south, 3 = west
     private Pair<Integer, Integer> target_pos;
     private int energy_left;
 
     // Representación del entorno
-    private Map<Pair<Integer, Integer>, CellType> grid_map = new HashMap<>();   //Cambios con respecto a grid: hashmap con posicion y tipo de casilla
+    private Map<Pair<Integer, Integer>, CellType> grid_map;   //Cambios con respecto a grid: hashmap con posicion y tipo de casilla
 
     protected EnviromentChristmasRescue() {
         super();
 
         this.position = new Pair<>();
-        this.directions_status = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            this.directions_status.add(CellType.UNKNOWN);
-        }
         this.target_pos = new Pair<>();
         this.energy_left = -1;
+        this.grid_map = new HashMap<>();
     }
 
     protected void resetEnvironment() {
         this.position.clear();
         this.target_pos.clear();
-
-        for (int i = 0; i < 4; i++) {
-            this.directions_status.set(i, CellType.UNKNOWN);
-        }
-
         this.energy_left = -1;
         grid_map.clear();
     }
@@ -91,10 +81,7 @@ public class EnviromentChristmasRescue extends Environment {
         return new Pair<>(row, col);
     }
 
-    private void updateGridMap(Pair<Integer, Integer> new_pos, CellType type) {
-
-        this.setCell(new_pos.getFirst(), new_pos.getSecond(), type);
-
+    private void updateGridMap() {
         Main.updateMap(grid_map, getAgentMapPosition());
         Main.updateInfo(this.toString());
     }
@@ -102,67 +89,72 @@ public class EnviromentChristmasRescue extends Environment {
     public Pair<Integer, Integer> getPos() {
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, sensorID, agentID);
+            ResponseLAB response = api.getSensor(this.runID, SENSOR_POSITION, super.agents.get(ROL_SEEKER).agentID);
 
             if (response != null) {
 
                 this.runStatus = response.runStatus;
                 this.position.setFirst(Integer.valueOf(response.value.get(1).getSecond()) + 1);
                 this.position.setSecond(Integer.valueOf(response.value.get(0).getSecond()) + 1);
+                setCell(this.position.getFirst(), this.position.getSecond(), CellType.AGENT);
 
-                updateGridMap(this.position, CellType.AGENT);
+                updateGridMap();
             }
         } else {
-            Main.printGUI("[GRID][ERROR] No se puede leer la posición: no hay una run iniciada.");
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se puede leer la posición: no hay una run iniciada.");
         }
 
         return this.position;
     }
 
-    public ArrayList<CellType> getBumpers() {
-
+    public Map<Direction, CellType> getBumpers() {
+        Map<Direction, CellType> bumpers = new HashMap<>();
+        
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, this.ENV_TYPE + this.SENSOR_BUMPERS);
+            ResponseLAB response = api.getSensor(this.runID, SENSOR_BUMPERS, super.agents.get(ROL_SEEKER).agentID);
 
             if (response != null) {
-
+                
                 this.runStatus = response.runStatus;
                 boolean mapChanged = false;
-                for (int i = 0; i < this.directions_status.size(); i++) {
+                for (Pair<String, String> value : response.value) {
 
-                    int adjRow = this.position.getFirst();
-                    int adjCol = this.position.getSecond();
+                    int adjRow = position.getFirst();
+                    int adjCol = position.getSecond();
 
-                    switch (i) {
-                        case 0:
+                    Direction dir = Direction.valueOf(value.getFirst().toUpperCase());
+
+                    switch (dir) {
+                        case NORTH:
                             adjRow -= 1;
                             break; // 0 = NORTH (Fila anterior)
-                        case 1:
+                        case EAST:
                             adjCol += 1;
                             break; // 1 = EAST  (Columna siguiente)
-                        case 2:
+                        case SOUTH:
                             adjRow += 1;
                             break; // 2 = SOUTH (Fila siguiente)
-                        case 3:
+                        case WEST:
                             adjCol -= 1;
                             break; // 3 = WEST  (Columna anterior)
+                        default:
+                            Main.printGUI("[ERROR | GETBUMPERS]: Valor de bumper no coincide");
+                            return null;
                     }
 
-                    if (!isValidGridPos(adjRow, adjCol)) {
-                        continue;
-                    }
+                    if (isValidGridPos(adjRow, adjCol)) {
+                        CellType type = CellType.FREE;
+                        if (Boolean.valueOf(value.getSecond())) {
+                            type = CellType.WALL;
+                        } else if (getCell(adjRow, adjCol) == CellType.GOAL) {
+                            type = CellType.GOAL;
+                        }
 
-                    CellType type = CellType.FREE;
-                    if (Boolean.valueOf(response.value.get(i).getSecond())) {
-                        type = CellType.WALL;
-                    } else if (getCell(adjRow, adjCol) == CellType.GOAL) {
-                        type = CellType.GOAL;
+                        bumpers.put(dir, type);
+                        setCell(adjRow, adjCol, type);
+                        mapChanged = true;
                     }
-
-                    directions_status.set(i, type);
-                    setCell(adjRow, adjCol, type);
-                    mapChanged = true;
                 }
 
                 if (mapChanged) {
@@ -171,10 +163,10 @@ public class EnviromentChristmasRescue extends Environment {
                 }
             }
         } else {
-            Main.printGUI("[GRID][ERROR] No se pueden leer los bumpers: no hay una run iniciada.");
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se pueden leer los bumpers: no hay una run iniciada.");
         }
 
-        return this.directions_status;
+        return bumpers;
     }
 
     public Pair<Integer, Integer> getTargetPos() {
@@ -188,9 +180,10 @@ public class EnviromentChristmasRescue extends Environment {
                 this.runStatus = response.runStatus;
                 this.target_pos.setFirst(Integer.valueOf(response.value.get(1).getSecond()) + 1);
                 this.target_pos.setSecond(Integer.valueOf(response.value.get(0).getSecond()) + 1);
+                setCell(this.target_pos.getFirst(), this.target_pos.getSecond(), CellType.GOAL);
 
                 if (!this.target_pos.equals(this.position)) {
-                    updateGridMap(this.target_pos, CellType.GOAL);
+                    updateGridMap();
                 }
             }
         } else {
@@ -216,7 +209,7 @@ public class EnviromentChristmasRescue extends Environment {
                 System.out.println("Algo salio mal. Response = null (Grid.getEnergyLeft)");
             }
         } else {
-            Main.printGUI("[GRID][ERROR] No se puede leer la energía: no hay una run iniciada.");
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se puede leer la energía: no hay una run iniciada.");
         }
 
         return energy_left;
@@ -241,7 +234,7 @@ public class EnviromentChristmasRescue extends Environment {
                     action = ACTION_MOVE_WEST;
                     break;
                 default:
-                    Main.printGUI("[GRID][ERROR] Dirección de movimiento no válida: " + dir);
+                    Main.printGUI("[CHRISTMAS RESCUE][ERROR] Dirección de movimiento no válida: " + dir);
                     return;
             };
 
@@ -265,7 +258,7 @@ public class EnviromentChristmasRescue extends Environment {
             getPos();
 
         } else {
-            Main.printGUI("[GRID][ERROR] No se puede mover el agente: no hay una run iniciada.");
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se puede mover el agente: no hay una run iniciada.");
         }
 
     }
@@ -325,19 +318,19 @@ public class EnviromentChristmasRescue extends Environment {
                 }
             } else if (key.equals(ROL_RUDOLPH)) {
                 for (String code : super.agents.get(key).actionCodes) {
-                    if(code.contains("next-objective")){
+                    if (code.contains("next-objective")) {
                         ACTION_NEXT_OBJECTIVE = code;
-                    } 
+                    }
                 }
 
                 for (String code : super.agents.get(key).sensorCodes) {
-                    if(code.contains("objective")){
+                    if (code.contains("objective")) {
                         SENSOR_GET_OBJECTIVE = code;
                     }
                 }
             } else if (key.equals(ROL_SANTA)) {
                 for (String code : super.agents.get(key).actionCodes) {
-                    if(code.contains("deliver")){
+                    if (code.contains("deliver")) {
                         ACTION_DELIVER = code;
                     } else if (code.contains("validate")) {
                         ACTION_VALIDATE = code;

@@ -287,7 +287,7 @@ public class EnvironmentGrid extends Environment {
         getActionsAndSensors();
     }
     
-    public void getActionsAndSensors(){
+    protected void getActionsAndSensors(){
         AgentResponse agentGrid = agents.get(AGENT_ROLE_CODE);
         
         String currentAction = "";
