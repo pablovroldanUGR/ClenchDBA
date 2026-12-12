@@ -31,8 +31,8 @@ public class EnvironmentThermo extends Environment{
             
             if(response != null){
                 this.runStatus = response.runStatus;
-                this.limits.setFirst(Double.valueOf(response.value.get(0).getSecond()));
-                this.limits.setSecond(Double.valueOf(response.value.get(1).getSecond()));
+                this.limits.setFirst(Double.valueOf(response.value.get("lower")));
+                this.limits.setSecond(Double.valueOf(response.value.get("upper")));
             }
         }
         else{
@@ -56,7 +56,7 @@ public class EnvironmentThermo extends Environment{
 
             if(response != null){
                 this.runStatus = response.runStatus;
-                this.temperature = Double.valueOf(response.value.get(0).getSecond());
+                this.temperature = Double.valueOf(response.value.get("celsius"));
             }
         }
         else{
@@ -72,7 +72,7 @@ public class EnvironmentThermo extends Environment{
             
             if(response != null){
                 this.runStatus = response.runStatus;
-                this.target = Double.valueOf(response.value.get(0).getSecond());
+                this.target = Double.valueOf(response.value.get("celsius"));
             }
         }
         else{

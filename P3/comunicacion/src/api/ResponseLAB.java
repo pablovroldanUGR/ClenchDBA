@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 import common.Pair;
 import entorno.Main;
 
@@ -14,7 +15,7 @@ import entorno.Main;
 public class ResponseLAB {
     // Respuesta de DBA_LAB a sensores
     public String sensorId;
-    public ArrayList<Pair<String, String>> value;
+    public Map<String, String> value;
     
     // Respuesta de DBA_LAB a acciones
     public int actionId;
@@ -35,7 +36,7 @@ public class ResponseLAB {
     public ResponseLAB(){
         // Sensores
         this.sensorId = "";
-        this.value = new ArrayList<>();
+        this.value = new HashMap<>();
         
         // Acciones
         this.actionId = -1;
@@ -120,7 +121,7 @@ public class ResponseLAB {
                         } else{
                             valStr = controlNode.get(key).getAsString();
                         }
-                        this.value.add(new Pair<>(key, valStr));
+                        this.value.put(key, valStr);
                     }
             }
             

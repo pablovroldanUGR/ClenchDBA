@@ -92,8 +92,8 @@ public class EnvironmentGrid extends Environment {
             if (response != null) {
 
                 this.runStatus = response.runStatus;
-                this.position.setFirst(Integer.valueOf(response.value.get(1).getSecond()) + 1);
-                this.position.setSecond(Integer.valueOf(response.value.get(0).getSecond()) + 1);
+                this.position.setFirst(Integer.valueOf(response.value.get("x")) + 1);
+                this.position.setSecond(Integer.valueOf(response.value.get("y")) + 1);
                 
                 this.setCell(this.position.getFirst(), this.position.getSecond(), CellType.AGENT);
                 updateGridMap();
@@ -116,12 +116,12 @@ public class EnvironmentGrid extends Environment {
                 
                 this.runStatus = response.runStatus;
                 boolean mapChanged = false;
-                for (Pair<String, String> value : response.value) {
+                for (Map.Entry<String, String> value : response.value.entrySet()) {
 
                     int adjRow = position.getFirst();
                     int adjCol = position.getSecond();
 
-                    Direction dir = Direction.valueOf(value.getFirst().toUpperCase());
+                    Direction dir = Direction.valueOf(value.getKey().toUpperCase());
 
                     switch (dir) {
                         case NORTH:
@@ -143,7 +143,7 @@ public class EnvironmentGrid extends Environment {
 
                     if (isValidGridPos(adjRow, adjCol)) {
                         CellType type = CellType.FREE;
-                        if (Boolean.valueOf(value.getSecond())) {
+                        if (Boolean.valueOf(value.getValue())) {
                             type = CellType.WALL;
                         } else if (getCell(adjRow, adjCol) == CellType.GOAL) {
                             type = CellType.GOAL;
@@ -176,8 +176,8 @@ public class EnvironmentGrid extends Environment {
             if (response != null) {
 
                 this.runStatus = response.runStatus;
-                this.target_pos.setFirst(Integer.valueOf(response.value.get(1).getSecond()) + 1);
-                this.target_pos.setSecond(Integer.valueOf(response.value.get(0).getSecond()) + 1);
+                this.target_pos.setFirst(Integer.valueOf(response.value.get("x")) + 1);
+                this.target_pos.setSecond(Integer.valueOf(response.value.get("y")) + 1);
 
                 if (!this.target_pos.equals(this.position)) {
                     this.setCell(this.target_pos.getFirst(), this.target_pos.getSecond(), CellType.GOAL);
@@ -200,8 +200,8 @@ public class EnvironmentGrid extends Environment {
 
                 this.runStatus = response.runStatus;
                 
-                if(response.value.get(0).getSecond().toString().equals("FINITE")){
-                    this.energy_left = Integer.valueOf(response.value.get(1).getSecond());
+                if(response.value.get("mode").equals("FINITE")){
+                    this.energy_left = Integer.parseInt(response.value.get("remaining"));
                 }
             } else {
                 System.out.println("Algo salio mal. Response = null (Grid.getEnergyLeft)");

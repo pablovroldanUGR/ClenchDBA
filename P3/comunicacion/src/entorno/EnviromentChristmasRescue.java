@@ -8,6 +8,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import api.AgentResponse;
+import common.ChristmasObjective;
+import static common.Direction.EAST;
+import static common.Direction.NORTH;
+import static common.Direction.SOUTH;
+import static common.Direction.WEST;
 
 public class EnviromentChristmasRescue extends Environment {
 
@@ -86,6 +91,9 @@ public class EnviromentChristmasRescue extends Environment {
         Main.updateInfo(this.toString());
     }
 
+    // ---------------------------------------------
+    // ------------  BUSCADOR SENSORES  ------------
+    // ---------------------------------------------
     public Pair<Integer, Integer> getPos() {
         if (this.runID != -1) {
 
@@ -109,13 +117,13 @@ public class EnviromentChristmasRescue extends Environment {
 
     public Map<Direction, CellType> getBumpers() {
         Map<Direction, CellType> bumpers = new HashMap<>();
-        
+
         if (this.runID != -1) {
 
             ResponseLAB response = api.getSensor(this.runID, SENSOR_BUMPERS, super.agents.get(ROL_SEEKER).agentID);
 
             if (response != null) {
-                
+
                 this.runStatus = response.runStatus;
                 boolean mapChanged = false;
                 for (Pair<String, String> value : response.value) {
@@ -139,7 +147,7 @@ public class EnviromentChristmasRescue extends Environment {
                             adjCol -= 1;
                             break; // 3 = WEST  (Columna anterior)
                         default:
-                            Main.printGUI("[ERROR | GETBUMPERS]: Valor de bumper no coincide");
+                            Main.printGUI("[ERROR | GETBUMPERS]: Valor de bumper no coincide: " + dir);
                             return null;
                     }
 
@@ -169,34 +177,10 @@ public class EnviromentChristmasRescue extends Environment {
         return bumpers;
     }
 
-    public Pair<Integer, Integer> getTargetPos() {
-
-        if (this.runID != -1) {
-
-            ResponseLAB response = api.getSensor(this.runID, this.ENV_TYPE + this.SENSOR_TAGET_POS);
-
-            if (response != null) {
-
-                this.runStatus = response.runStatus;
-                this.target_pos.setFirst(Integer.valueOf(response.value.get(1).getSecond()) + 1);
-                this.target_pos.setSecond(Integer.valueOf(response.value.get(0).getSecond()) + 1);
-                setCell(this.target_pos.getFirst(), this.target_pos.getSecond(), CellType.GOAL);
-
-                if (!this.target_pos.equals(this.position)) {
-                    updateGridMap();
-                }
-            }
-        } else {
-            Main.printGUI("[GRID][ERROR] No se puede leer el objetivo: no hay una run iniciada.");
-        }
-
-        return target_pos;
-    }
-
     public int getEnergyLeft() {
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, this.ENV_TYPE + this.SENSOR_ENERGY);
+            ResponseLAB response = api.getSensor(this.runID, SENSOR_ENERGY, super.agents.get(ROL_SEEKER).agentID);
 
             if (response != null) {
 
@@ -215,14 +199,16 @@ public class EnviromentChristmasRescue extends Environment {
         return energy_left;
     }
 
+    // ---------------------------------------------
+    // ------------  BUSCADOR ACCIONES  ------------
+    // ---------------------------------------------
     public void move(Direction dir) {
 
         if (this.runID != -1) {
-            AgentResponse agent = super.agents.get(SEEKER);
             String action = "";
             switch (dir) {
                 case NORTH:
-                    action = "north";
+                    action = ACTION_MOVE_NORTH;
                     break;
                 case EAST:
                     action = ACTION_MOVE_EAST;
@@ -238,15 +224,10 @@ public class EnviromentChristmasRescue extends Environment {
                     return;
             };
 
-            ResponseLAB response = api.executeAction(this.runID, this.ENV_TYPE + action);
+            ResponseLAB response = api.executeAction(this.runID, action, super.agents.get(ROL_SEEKER).agentID);
 
             if (response != null) {
                 this.runStatus = response.runStatus;
-                /*Main.printGUI("[GRID][ACTION] El agente realiza acción " + dir
-                        + " — " + response.actionStatus
-                        + (response.reasonCodeAction == null || response.reasonCodeAction.isBlank()
-                                ? ""
-                                : " (" + response.reasonCodeAction + ")"));*/
             }
 
             Integer oldRow = this.position.getFirst();
@@ -263,16 +244,65 @@ public class EnviromentChristmasRescue extends Environment {
 
     }
 
-    public Pair<Integer, Integer> getPosGrid(Pair<Integer, Integer> pos) {
+    // ---------------------------------------------
+    // ----------------  RUDOLPH  ------------------
+    // ---------------------------------------------
+    // ACTIONS 
+    public void getFirstObjective() {
+        if (this.runID != -1) {
 
-        if (pos == null || pos.getFirst() == null || pos.getSecond() == null
-                || !isValidGridPos(pos.getFirst(), pos.getSecond())) {
+            ResponseLAB response = api.executeAction(runID, super.agents.get(ROL_RUDOLPH).agentID, ACTION_NEXT_OBJECTIVE, "FIRST");
+            if (response != null) {
+                this.runStatus = response.runStatus;
+            }
+        } else {
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se puede mover el agente: no hay una run iniciada.");
+        }
+    }
 
-            return null;
+    public void confirmRescue(int objectiveId) {
+        if (this.runID != -1) {
+            ResponseLAB response = api.executeAction(runID, super.agents.get(ROL_RUDOLPH).agentID, ACTION_NEXT_OBJECTIVE, "CONFIRM", objectiveId);
+            if (response != null) {
+                this.runStatus = response.runStatus;
+            }
+        } else {
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se puede mover el agente: no hay una run iniciada.");
+        }
+    }
+
+    // SENSOR
+    public ChristmasObjective getCurrentObjective() {
+
+        if (this.runID != -1) {
+
+            ResponseLAB response = api.getSensor(runID, SENSOR_GET_OBJECTIVE, super.agents.get(ROL_RUDOLPH).agentID);
+            if (response != null) {
+
+                this.runStatus = response.runStatus;
+
+                for (Pair<String, String> value : response.value) {
+                    
+                }
+
+            } else {
+                System.out.println("[CHRISTMAS RESCUE][ERROR] Algo salio mal buscando el objetivo (RUDOLPH). Response = null ");
+            }
+        } else {
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se puede leer el objetivo: no hay una run iniciada.");
         }
 
-        return new Pair<>(pos.getFirst(), pos.getSecond());
+        return target_pos;
     }
+    
+    // ---------------------------------------------
+    // -----------------  SANTA  -------------------
+    // ---------------------------------------------
+    
+    
+    // ---------------------------------------------
+    // ---------------  GENERALES  -----------------
+    // ---------------------------------------------
 
     private boolean isValidGridPos(int row, int col) {
         // Al ser un HashMap, no tiene tamaño máximoá
