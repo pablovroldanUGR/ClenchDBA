@@ -154,9 +154,6 @@ public class ConexAPI {
         
         urlString += "/perceptions/";
         urlString += sensorId;
-
-        
-        
         
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(urlString))
@@ -197,7 +194,7 @@ public class ConexAPI {
         
         JsonObject body = new JsonObject();
         body.addProperty("actionCode", actionCode);
-
+        
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(urlString + "/actions"))
                 .header("Authorization", "Bearer " + this.token)
