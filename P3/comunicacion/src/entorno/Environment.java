@@ -17,13 +17,14 @@ public abstract class Environment {
     protected int runID;
     protected int challengeID;
     
-    private Map<String, AgentResponse> agents = new HashMap<>(); ;
+    protected Map<String, AgentResponse> agents;
 
     protected Environment() {
         this.runStatus = RunStatus.UNINITALIZED;
         this.api = new ConexAPI();
         this.runID = -1;
         this.challengeID = -1;
+        this.agents = new HashMap<>();
     }
     
     protected void resetEnvironment(){
@@ -109,4 +110,6 @@ public abstract class Environment {
 
         return this.runStatus;
     }
+    
+    public abstract void getActionsAndSensors();
 }

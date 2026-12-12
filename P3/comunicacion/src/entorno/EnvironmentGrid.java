@@ -11,15 +11,16 @@ import java.util.Map;
 
 public class EnvironmentGrid extends Environment {
 
-    private final String ENV_TYPE = "grid.";
-    private final String SENSOR_POSITION = "position";
-    private final String SENSOR_BUMPERS = "bumpers";
-    private final String SENSOR_TAGET_POS = "target";
-    private final String SENSOR_ENERGY = "energy";
-    private final String ACTION_MOVE_NORTH = "move.north";
-    private final String ACTION_MOVE_EAST = "move.east";
-    private final String ACTION_MOVE_WEST = "move.west";
-    private final String ACTION_MOVE_SOUTH = "move.south";
+    //private final String ENV_TYPE = "grid.";
+    
+    private String SENSOR_POSITION = "position";
+    private String SENSOR_BUMPERS = "bumpers";
+    private String SENSOR_TAGET_POS = "target";
+    private String SENSOR_ENERGY = "energy";
+    private String ACTION_MOVE_NORTH = "move.north";
+    private String ACTION_MOVE_EAST = "move.east";
+    private String ACTION_MOVE_WEST = "move.west";
+    private String ACTION_MOVE_SOUTH = "move.south";
 
     // Estado del entorno
     private Pair<Integer, Integer> position;
@@ -275,5 +276,16 @@ public class EnvironmentGrid extends Environment {
         return "Challenge:" + this.challengeID + "\n" + "Posición Agente: [ " + this.position.getFirst() + " ][ " + this.position.getSecond() + " ]\n"
                 + "Posición Objetivo : [ " + this.target_pos.getFirst() + " ][ " + this.target_pos.getSecond() + " ]\n"
                 + "Energía: " + this.energy_left;
+    }
+    
+    @Override
+    public void startChallenge() {
+        super.startChallenge();
+        
+        getActionsAndSensors();
+    }
+    
+    public void getActionsAndSensors(){
+        AgentResponse agents
     }
 }
