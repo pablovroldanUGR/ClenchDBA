@@ -25,14 +25,24 @@ public class AgentRudolph extends BasicAgent {
     } 
     
     public void printMessage(String msg) {
-        Main.printGUI(super.AgentData.roleCode + msg);
+        
+        String role;
+        
+        if(super.AgentData == null || super.AgentData.roleCode == null)
+            role = "[RUDOLPH]";
+        else
+            role = super.AgentData.roleCode;
+        
+        Main.printGUI(role + msg);
     }
     
     @Override
     protected void takeDown(){
         printMessage("--->Agente finalizado<---");
         try{
-            enviroment.closeRun();
+            if (enviroment != null) {
+                enviroment.closeRun();
+            }
         }
         catch (Exception e){
             printMessage("Error al terminar la run por parte del agente. Respuesta del entorno: " + e.getMessage());

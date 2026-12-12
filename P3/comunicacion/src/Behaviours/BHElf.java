@@ -24,12 +24,7 @@ public class BHElf extends CyclicBehaviour {
     @Override
     public void action(){
          ACLMessage request = myAgent.blockingReceive();
-         
-         if(request == null){
-             block();
-             return;
-         }
-        
+
          String translated = translate(request.getContent());
         
         ACLMessage reply = request.createReply();
