@@ -8,14 +8,24 @@ import common.Position;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import api.AgentResponse;
 
 public class EnviromentChristmasRescue extends Environment {
     
-    // NOMBRE DE ROLES HARDCODEADES
-    private final String PRINCIPAL = "PRINCIPAL";
-    private final String SANTA = "SANTA";
-    private final String RUDOLPH = "RUDOLPH";
+    // NOMBRE DE ROLES
+    private String SEEKER = "PRINCIPAL";
+    private String SANTA = "SANTA";
+    private String RUDOLPH = "RUDOLPH";
     
+    // BUSCADOR
+    private String 
+    private String
+    private String
+    private String
+            
+    private String
+    private String
+    private String
 
     // Estado del entorno
     private Pair<Integer, Integer> position;
@@ -50,7 +60,6 @@ public class EnviromentChristmasRescue extends Environment {
         grid_map.clear();
     }
     
-    
     private CellType getCell(int row, int col) {
         return grid_map.getOrDefault(new Position(row, col), CellType.UNKNOWN);
     }
@@ -84,7 +93,7 @@ public class EnviromentChristmasRescue extends Environment {
     public Pair<Integer, Integer> getPos() {
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, this.ENV_TYPE + this.SENSOR_POSITION);
+            ResponseLAB response = api.getSensor(this.runID, sensorID, agentID);
 
             if (response != null) {
 
@@ -205,12 +214,13 @@ public class EnviromentChristmasRescue extends Environment {
     }
 
     public void move(Direction dir) {
-
+        
         if (this.runID != -1) {
+            AgentResponse agent = super.agents.get(SEEKER);
             String action = "";
             switch (dir) {
                 case NORTH:
-                    action = ACTION_MOVE_NORTH;
+                    action = "north";
                     break;
                 case EAST:
                     action = ACTION_MOVE_EAST;
@@ -272,5 +282,15 @@ public class EnviromentChristmasRescue extends Environment {
         return "Challenge:" + this.challengeID + "\n" + "Posición Agente: [ " + this.position.getFirst() + " ][ " + this.position.getSecond() + " ]\n"
                 + "Posición Objetivo : [ " + this.target_pos.getFirst() + " ][ " + this.target_pos.getSecond() + " ]\n"
                 + "Energía: " + this.energy_left;
+    }
+    
+    @Override
+    public void startChallenge(){
+        super.setChallenge(challengeID);
+        
+    }
+    
+    public void getActionsAndSensors(){
+        
     }
 }
