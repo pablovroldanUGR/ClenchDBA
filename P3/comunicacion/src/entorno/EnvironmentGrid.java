@@ -79,10 +79,7 @@ public class EnvironmentGrid extends Environment {
         return new Pair<>(row, col);
     }
 
-    private void updateGridMap(Pair<Integer, Integer> new_pos, CellType type) {
-                
-        this.setCell(new_pos.getFirst(), new_pos.getSecond(), type);
-
+    private void updateGridMap() {
         Main.updateMap(grid_map, getAgentMapPosition());
         Main.updateInfo(this.toString());
     }
@@ -97,8 +94,9 @@ public class EnvironmentGrid extends Environment {
                 this.runStatus = response.runStatus;
                 this.position.setFirst(Integer.valueOf(response.value.get(1).getSecond()) + 1);
                 this.position.setSecond(Integer.valueOf(response.value.get(0).getSecond()) + 1);
-
-                updateGridMap(this.position, CellType.AGENT);
+                
+                this.setCell(this.position.getFirst(), this.position.getSecond(), CellType.AGENT);
+                updateGridMap();
             }
         } else {
             Main.printGUI("[GRID][ERROR] No se puede leer la posición: no hay una run iniciada.");
@@ -107,50 +105,54 @@ public class EnvironmentGrid extends Environment {
         return this.position;
     }
 
-    public ArrayList<CellType> getBumpers() {
-
+    public Map<Direction, CellType> getBumpers() {
+        Map<Direction, CellType> bumpers = new HashMap<>();
+        
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, this.SENSOR_BUMPERS);
+            ResponseLAB response = api.getSensor(this.runID, SENSOR_BUMPERS, super.agents.get(AGENT_ROLE_CODE).agentID);
 
             if (response != null) {
-
+                
                 this.runStatus = response.runStatus;
                 boolean mapChanged = false;
-                for (int i = 0; i < this.directions_status.size(); i++) {
+                for (Pair<String, String> value : response.value) {
 
-                    int adjRow = this.position.getFirst();
-                    int adjCol = this.position.getSecond();
+                    int adjRow = position.getFirst();
+                    int adjCol = position.getSecond();
 
-                    switch (i) {
-                        case 0:
+                    Direction dir = Direction.valueOf(value.getFirst().toUpperCase());
+
+                    switch (dir) {
+                        case NORTH:
                             adjRow -= 1;
                             break; // 0 = NORTH (Fila anterior)
-                        case 1:
+                        case EAST:
                             adjCol += 1;
                             break; // 1 = EAST  (Columna siguiente)
-                        case 2:
+                        case SOUTH:
                             adjRow += 1;
                             break; // 2 = SOUTH (Fila siguiente)
-                        case 3:
+                        case WEST:
                             adjCol -= 1;
                             break; // 3 = WEST  (Columna anterior)
-                    }
-                    
-                    if (!isValidGridPos(adjRow, adjCol)) {
-                        continue;
-                    }
-
-                    CellType type = CellType.FREE;
-                    if (Boolean.valueOf(response.value.get(i).getSecond())) {
-                        type = CellType.WALL;
-                    } else if (getCell(adjRow, adjCol) == CellType.GOAL) {
-                        type = CellType.GOAL;
+                        default:
+                            Main.printGUI("[ERROR | GETBUMPERS]: Valor de bumper no coincide");
+                            return null;
                     }
 
-                    directions_status.set(i, type);
-                    setCell(adjRow, adjCol, type);
-                    mapChanged = true;
+                    if (isValidGridPos(adjRow, adjCol)) {
+                        CellType type = CellType.FREE;
+                        if (Boolean.valueOf(value.getSecond())) {
+                            type = CellType.WALL;
+                        } else if (getCell(adjRow, adjCol) == CellType.GOAL) {
+                            type = CellType.GOAL;
+                        }
+
+                        bumpers.put(dir, type);
+                        setCell(adjRow, adjCol, type);
+                        mapChanged = true;
+                    }
                 }
 
                 if (mapChanged) {
@@ -159,10 +161,10 @@ public class EnvironmentGrid extends Environment {
                 }
             }
         } else {
-            Main.printGUI("[GRID][ERROR] No se pueden leer los bumpers: no hay una run iniciada.");
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se pueden leer los bumpers: no hay una run iniciada.");
         }
 
-        return this.directions_status;
+        return bumpers;
     }
 
     public Pair<Integer, Integer> getTargetPos() {
@@ -178,7 +180,8 @@ public class EnvironmentGrid extends Environment {
                 this.target_pos.setSecond(Integer.valueOf(response.value.get(0).getSecond()) + 1);
 
                 if (!this.target_pos.equals(this.position)) {
-                    updateGridMap(this.target_pos, CellType.GOAL);
+                    this.setCell(this.target_pos.getFirst(), this.target_pos.getSecond(), CellType.GOAL);
+                    updateGridMap();
                 }
             }
         } else {
