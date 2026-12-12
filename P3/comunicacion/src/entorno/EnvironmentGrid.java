@@ -92,8 +92,8 @@ public class EnvironmentGrid extends Environment {
             if (response != null) {
 
                 this.runStatus = response.runStatus;
-                this.position.setFirst(Integer.valueOf(response.value.get("x")) + 1);
-                this.position.setSecond(Integer.valueOf(response.value.get("y")) + 1);
+                this.position.setFirst(Integer.valueOf(response.value.get("y")) + 1);
+                this.position.setSecond(Integer.valueOf(response.value.get("x")) + 1);
                 
                 this.setCell(this.position.getFirst(), this.position.getSecond(), CellType.AGENT);
                 updateGridMap();
@@ -176,8 +176,8 @@ public class EnvironmentGrid extends Environment {
             if (response != null) {
 
                 this.runStatus = response.runStatus;
-                this.target_pos.setFirst(Integer.valueOf(response.value.get("x")) + 1);
-                this.target_pos.setSecond(Integer.valueOf(response.value.get("y")) + 1);
+                this.target_pos.setFirst(Integer.valueOf(response.value.get("y")) + 1);
+                this.target_pos.setSecond(Integer.valueOf(response.value.get("x")) + 1);
 
                 if (!this.target_pos.equals(this.position)) {
                     this.setCell(this.target_pos.getFirst(), this.target_pos.getSecond(), CellType.GOAL);

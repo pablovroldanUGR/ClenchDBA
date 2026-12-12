@@ -12,6 +12,4 @@ public class AgentRudolph extends BasicAgent {
         this.environment = (EnviromentChristmasRescue) Environment.getInstance("Rescue");
         addBehaviour(new BHRudolph());
     }
-    
-    
 }
