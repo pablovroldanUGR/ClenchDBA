@@ -222,23 +222,21 @@ public class ConexAPI {
         }
     }
     
-    public ResponseLAB executeAction(int runID, int agentId, String actionCode, String kind, int objectiveID){
+    public ResponseLAB executeAction(int runID, int agentId, String actionCode, String kind, int... objectiveID){
         HttpClient http = HttpClient.newHttpClient();
 
         JsonObject body = new JsonObject();
         body.addProperty("actionCode", actionCode);
         
         
-        if((kind != null && !kind.isEmpty()) || objectiveID > 0){
+        if((kind != null && !kind.isEmpty())){
             
             JsonObject requestObject = new JsonObject();
             
-            if(kind != null && !kind.isEmpty()){
-                requestObject.addProperty("kind", kind);
-            }
+            requestObject.addProperty("kind", kind);
             
-            if(objectiveID > 0){
-                requestObject.addProperty("objectiveID", objectiveID);
+            if(objectiveID.length == 1){
+                requestObject.addProperty("objectiveID", objectiveID[0]);
             }
             
             body.add("request", requestObject);
