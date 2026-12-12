@@ -102,8 +102,8 @@ public class EnviromentChristmasRescue extends Environment {
             if (response != null) {
 
                 this.runStatus = response.runStatus;
-                this.position.setFirst(Integer.valueOf(response.value.get(1).getSecond()) + 1);
-                this.position.setSecond(Integer.valueOf(response.value.get(0).getSecond()) + 1);
+                this.position.setFirst(Integer.valueOf(response.value.get("x")) + 1);
+                this.position.setSecond(Integer.valueOf(response.value.get("y")) + 1);
                 setCell(this.position.getFirst(), this.position.getSecond(), CellType.AGENT);
 
                 updateGridMap();
@@ -126,12 +126,12 @@ public class EnviromentChristmasRescue extends Environment {
 
                 this.runStatus = response.runStatus;
                 boolean mapChanged = false;
-                for (Pair<String, String> value : response.value) {
+                for (Map.Entry<String, String> value : response.value.entrySet()) {
 
                     int adjRow = position.getFirst();
                     int adjCol = position.getSecond();
 
-                    Direction dir = Direction.valueOf(value.getFirst().toUpperCase());
+                    Direction dir = Direction.valueOf(value.getKey().toUpperCase());
 
                     switch (dir) {
                         case NORTH:
@@ -153,7 +153,7 @@ public class EnviromentChristmasRescue extends Environment {
 
                     if (isValidGridPos(adjRow, adjCol)) {
                         CellType type = CellType.FREE;
-                        if (Boolean.valueOf(value.getSecond())) {
+                        if (Boolean.valueOf(value.getValue())) {
                             type = CellType.WALL;
                         } else if (getCell(adjRow, adjCol) == CellType.GOAL) {
                             type = CellType.GOAL;
@@ -186,8 +186,8 @@ public class EnviromentChristmasRescue extends Environment {
 
                 this.runStatus = response.runStatus;
 
-                if (response.value.get(0).getSecond().toString().equals("FINITE")) {
-                    this.energy_left = Integer.valueOf(response.value.get(1).getSecond());
+                if ("FINITE".equals(response.value.get("mode"))) {
+                    this.energy_left = Integer.parseInt(response.value.get("remaining"));
                 }
             } else {
                 System.out.println("Algo salio mal. Response = null (Grid.getEnergyLeft)");
@@ -256,7 +256,7 @@ public class EnviromentChristmasRescue extends Environment {
                 this.runStatus = response.runStatus;
             }
         } else {
-            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se puede mover el agente: no hay una run iniciada.");
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se pudo confirmar el primer objetivo: no hay una run iniciada.");
         }
     }
 
@@ -267,13 +267,15 @@ public class EnviromentChristmasRescue extends Environment {
                 this.runStatus = response.runStatus;
             }
         } else {
-            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se puede mover el agente: no hay una run iniciada.");
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se pudo confirmar el rescate del reno: no hay una run iniciada.");
         }
     }
 
     // SENSOR
     public ChristmasObjective getCurrentObjective() {
-
+        
+        ChristmasObjective currentObjective = null;
+        
         if (this.runID != -1) {
 
             ResponseLAB response = api.getSensor(runID, SENSOR_GET_OBJECTIVE, super.agents.get(ROL_RUDOLPH).agentID);
@@ -281,10 +283,11 @@ public class EnviromentChristmasRescue extends Environment {
 
                 this.runStatus = response.runStatus;
 
-                for (Pair<String, String> value : response.value) {
-                    
-                }
-
+                String kind = response.value.get("kind");
+                Pair<Integer, Integer> objectivePos = new Pair<>(Integer.parseInt(response.value.get("x")) + 1, Integer.parseInt(response.value.get("y")) + 1);
+                int id = Integer.parseInt(response.value.get("id"));
+                
+                currentObjective = new ChristmasObjective(kind, objectivePos, id);
             } else {
                 System.out.println("[CHRISTMAS RESCUE][ERROR] Algo salio mal buscando el objetivo (RUDOLPH). Response = null ");
             }
@@ -292,13 +295,34 @@ public class EnviromentChristmasRescue extends Environment {
             Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se puede leer el objetivo: no hay una run iniciada.");
         }
 
-        return target_pos;
+        return currentObjective;
     }
     
     // ---------------------------------------------
     // -----------------  SANTA  -------------------
     // ---------------------------------------------
     
+    public void seekerValidation(){
+        if (this.runID != -1) {
+            ResponseLAB response = api.executeAction(runID, ACTION_VALIDATE,super.agents.get(ROL_SANTA).agentID);
+            if (response != null) {
+                this.runStatus = response.runStatus;
+            }
+        } else {
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se pudo validar candidato: no hay una run iniciada.");
+        }
+    }
+    
+    public void deliverValidation(){
+        if (this.runID != -1) {
+            ResponseLAB response = api.executeAction(runID, ACTION_DELIVER,super.agents.get(ROL_SANTA).agentID);
+            if (response != null) {
+                this.runStatus = response.runStatus;
+            }
+        } else {
+            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se pudo validar entrega final: no hay una run iniciada.");
+        }
+    }
     
     // ---------------------------------------------
     // ---------------  GENERALES  -----------------
@@ -318,7 +342,7 @@ public class EnviromentChristmasRescue extends Environment {
 
     @Override
     public void startChallenge() {
-        super.setChallenge(challengeID);
+        super.startChallenge();
         getActionsAndSensors();
     }
 

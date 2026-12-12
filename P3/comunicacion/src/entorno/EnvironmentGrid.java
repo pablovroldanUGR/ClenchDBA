@@ -260,17 +260,6 @@ public class EnvironmentGrid extends Environment {
 
     }
 
-    public Pair<Integer, Integer> getPosGrid(Pair<Integer, Integer> pos) {
-
-        if (pos == null || pos.getFirst() == null || pos.getSecond() == null
-                || !isValidGridPos(pos.getFirst(), pos.getSecond())) {
-
-            return null;
-        }
-
-        return new Pair<>(pos.getFirst(), pos.getSecond());
-    }
-
     private boolean isValidGridPos(int row, int col) {
         // Al ser un HashMap, no tiene tamaño máximoá
         return row >= 0 && col >= 0;
