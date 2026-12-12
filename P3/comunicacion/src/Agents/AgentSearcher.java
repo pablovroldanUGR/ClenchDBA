@@ -36,7 +36,7 @@ public class AgentSearcher extends BasicAgent {
         
         energy = rescue.getEnergyLeft();
         
-        printMessage("Agente Seeker Iniciado");
+        printMessage("Agente Searcher Iniciado");
         addBehaviour(new BHGrid());
     }
 

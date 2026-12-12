@@ -47,24 +47,39 @@ public class Main {
     }
     
     public static void startChallenge(int challengeID){
+        if (getRunStatus() == RunStatus.ACTIVE) {
+            Main.printGUI("[MAIN][WARN] Ya hay una run activa; no se inició otra.");
+            return;
+        }
+
         Main.printGUI("[MAIN][RUN] Iniciando reto " + challengeID);
         String name = challengeID==1? "termostato" : "grid";
-        
-        Runtime rt = Runtime.instance();
-        
-        // Perfil del contenedor
-        Profile profile = new ProfileImpl();
-        profile.setParameter(Profile.MAIN_HOST, "localhost");
-        profile.setParameter(Profile.CONTAINER_NAME, name);
-        
-        AgentContainer agentContainer = rt.createAgentContainer(profile);
-        
+        boolean runStarted = false;
+
         try{
+            Runtime rt = Runtime.instance();
+            Profile profile = new ProfileImpl();
+            profile.setParameter(Profile.MAIN_HOST, "localhost");
+            profile.setParameter(Profile.CONTAINER_NAME, name);
+
+            AgentContainer agentContainer = rt.createAgentContainer(profile);
+
+            // JADE devuelve null si no consigue unirse a la plataforma.
+            // Lo comprobamos antes de abrir una partida en el laboratorio.
+            if (agentContainer == null) {
+                throw new IllegalStateException(
+                        "No se pudo conectar con JADE en localhost. "
+                        + "Arranca primero el servidor con ejecutar_servidor.sh.");
+            }
+
             if(challengeID == 1){
                 environment = Environment.getInstance("Thermo");  
                 environment.setChallenge(challengeID);
                 environment.startChallenge();
-                checkRunStatus();
+                runStarted = environment.getStatus() == RunStatus.ACTIVE;
+                if (!runStarted || checkRunStatus() != RunStatus.ACTIVE) {
+                    throw new IllegalStateException("No se pudo confirmar una run activa.");
+                }
                 
                 AgentController thermostatAgent = agentContainer.createNewAgent
                 ("Thermostat", AgentTemp.class.getName(), new Object[]{});
@@ -75,7 +90,10 @@ public class Main {
                 environment = Environment.getInstance("Grid"); 
                 environment.setChallenge(challengeID);
                 environment.startChallenge();
-                checkRunStatus();
+                runStarted = environment.getStatus() == RunStatus.ACTIVE;
+                if (!runStarted || checkRunStatus() != RunStatus.ACTIVE) {
+                    throw new IllegalStateException("No se pudo confirmar una run activa.");
+                }
 
                 AgentController gridAgent = agentContainer.createNewAgent
                 ("Grid", AgentGrid.class.getName(), new Object[]{});
@@ -86,7 +104,10 @@ public class Main {
                 environment = Environment.getInstance("Rescue"); 
                 environment.setChallenge(challengeID);
                 environment.startChallenge();
-                checkRunStatus();
+                runStarted = environment.getStatus() == RunStatus.ACTIVE;
+                if (!runStarted || checkRunStatus() != RunStatus.ACTIVE) {
+                    throw new IllegalStateException("No se pudo confirmar una run activa.");
+                }
 
                 //AgentController gridAgent = agentContainer.createNewAgent
                 //("Grid", AgentGrid.class.getName(), new Object[]{});
@@ -96,6 +117,10 @@ public class Main {
         } 
         catch (Exception e){
             Main.printGUI("[MAIN][ERROR] No se pudo iniciar el agente: " + e.getMessage());
+            if (runStarted && environment.getStatus() == RunStatus.ACTIVE) {
+                // Si falla el arranque del agente, no dejamos su partida abierta.
+                closeRun();
+            }
         }
     }
     

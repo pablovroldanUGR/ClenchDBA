@@ -37,7 +37,7 @@ public class BHGrid extends Behaviour {
     @Override
     public void action() {
 
-        grid = ((AgentGrid) myAgent).getEnvironment();
+        grid = (EnvironmentGrid) ((AgentGrid) myAgent).getEnvironment();
 
 
         try {
