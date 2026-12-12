@@ -82,6 +82,17 @@ public class Main {
 
                 gridAgent.start();
             }
+            else if(challengeID > 19 && challengeID < 23){
+                environment = Environment.getInstance("Rescue"); 
+                environment.setChallenge(challengeID);
+                environment.startChallenge();
+                checkRunStatus();
+
+                //AgentController gridAgent = agentContainer.createNewAgent
+                //("Grid", AgentGrid.class.getName(), new Object[]{});
+
+                //gridAgent.start();
+            }
         } 
         catch (Exception e){
             Main.printGUI("[MAIN][ERROR] No se pudo iniciar el agente: " + e.getMessage());

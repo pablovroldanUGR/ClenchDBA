@@ -10,10 +10,6 @@ import java.util.*;
 import common.Pair;
 import entorno.Main;
 
-/**
- *
- * @author neocofias1258
- */
 public class BHGrid extends Behaviour {
 
     private int exitCode = 0;

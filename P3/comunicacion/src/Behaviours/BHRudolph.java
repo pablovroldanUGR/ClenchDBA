@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Behaviours;
 import jade.core.behaviours.CyclicBehaviour;
 import jade.lang.acl.ACLMessage;
@@ -9,10 +5,6 @@ import jade.lang.acl.MessageTemplate;
 import api.ConexAPI;
 import api.ResponseLAB;
 
-/**
- *
- * @author yeray
- */
 public class BHRudolph extends CyclicBehaviour{
     
     private final ConexAPI api = new ConexAPI();

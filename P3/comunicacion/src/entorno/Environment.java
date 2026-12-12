@@ -36,7 +36,11 @@ public abstract class Environment {
                 instance = new EnvironmentThermo();
             } else if (name.equalsIgnoreCase("Grid")) {
                 instance = new EnvironmentGrid();
-            } else {
+            } 
+            else if (name.equalsIgnoreCase("Rescue")){
+                instance = new EnviromentChristmasRescue();
+            }
+            else {
                 throw new IllegalArgumentException("Error al crear el entorno. Entorno no válido");
             }
         }
