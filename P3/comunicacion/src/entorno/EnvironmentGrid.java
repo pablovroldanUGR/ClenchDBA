@@ -1,5 +1,6 @@
 package entorno;
 
+import api.AgentResponse;
 import api.ResponseLAB;
 import common.Pair;
 import common.CellType;
@@ -10,17 +11,19 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class EnvironmentGrid extends Environment {
-
-    //private final String ENV_TYPE = "grid.";
+    private String AGENT_ROLE_CODE = "PRINCIPAL";
     
-    private String SENSOR_POSITION = "position";
-    private String SENSOR_BUMPERS = "bumpers";
-    private String SENSOR_TAGET_POS = "target";
-    private String SENSOR_ENERGY = "energy";
-    private String ACTION_MOVE_NORTH = "move.north";
-    private String ACTION_MOVE_EAST = "move.east";
-    private String ACTION_MOVE_WEST = "move.west";
-    private String ACTION_MOVE_SOUTH = "move.south";
+    //Nombres de sensores
+    private String SENSOR_POSITION = "";
+    private String SENSOR_BUMPERS = "";
+    private String SENSOR_TAGET_POS = "";
+    private String SENSOR_ENERGY = "";
+    
+    //Nombres de acciones
+    private String ACTION_MOVE_NORTH = "";
+    private String ACTION_MOVE_EAST = "";
+    private String ACTION_MOVE_WEST = "";
+    private String ACTION_MOVE_SOUTH = "";
 
     // Estado del entorno
     private Pair<Integer, Integer> position;
@@ -88,7 +91,7 @@ public class EnvironmentGrid extends Environment {
     public Pair<Integer, Integer> getPos() {
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, this.ENV_TYPE + this.SENSOR_POSITION);
+            ResponseLAB response = api.getSensor(this.runID, this.SENSOR_POSITION);
 
             if (response != null) {
 
@@ -109,7 +112,7 @@ public class EnvironmentGrid extends Environment {
 
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, this.ENV_TYPE + this.SENSOR_BUMPERS);
+            ResponseLAB response = api.getSensor(this.runID, this.SENSOR_BUMPERS);
 
             if (response != null) {
 
@@ -167,7 +170,7 @@ public class EnvironmentGrid extends Environment {
 
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, this.ENV_TYPE + this.SENSOR_TAGET_POS);
+            ResponseLAB response = api.getSensor(this.runID, this.SENSOR_TAGET_POS);
 
             if (response != null) {
 
@@ -189,7 +192,7 @@ public class EnvironmentGrid extends Environment {
     public int getEnergyLeft() {
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, this.ENV_TYPE + this.SENSOR_ENERGY);
+            ResponseLAB response = api.getSensor(this.runID, this.SENSOR_ENERGY);
 
             if (response != null) {
 
@@ -230,7 +233,7 @@ public class EnvironmentGrid extends Environment {
                     return;
             };
 
-            ResponseLAB response = api.executeAction(this.runID, this.ENV_TYPE + action);
+            ResponseLAB response = api.executeAction(this.runID, action);
 
             if (response != null) {
                 this.runStatus = response.runStatus;
@@ -286,6 +289,42 @@ public class EnvironmentGrid extends Environment {
     }
     
     public void getActionsAndSensors(){
-        AgentResponse agents
+        AgentResponse agentGrid = agents.get(AGENT_ROLE_CODE);
+        
+        String currentAction = "";
+        for(int i = 0; i < agentGrid.actionCodes.size(); i++){
+            currentAction = agentGrid.actionCodes.get(i);
+            
+            if(currentAction.contains("north")){
+                ACTION_MOVE_NORTH = currentAction;
+            }
+            else if(currentAction.contains("south")){
+                ACTION_MOVE_SOUTH = currentAction;
+            }
+            else if(currentAction.contains("east")){
+                ACTION_MOVE_EAST = currentAction;
+            }
+            else if(currentAction.contains("west")){
+                ACTION_MOVE_WEST = currentAction;
+            }
+        }
+        
+        String currentSensor = "";
+        for(int i = 0; i < agentGrid.sensorCodes.size(); i++){
+            currentSensor = agentGrid.sensorCodes.get(i);
+            
+            if(currentSensor.contains("position")){
+                SENSOR_POSITION = currentSensor;
+            }
+            else if(currentSensor.contains("bumpers")){
+                SENSOR_BUMPERS = currentSensor;
+            }
+            else if(currentSensor.contains("target")){
+                SENSOR_TAGET_POS = currentSensor;
+            }
+            else if(currentSensor.contains("energy")){
+                SENSOR_ENERGY = currentSensor;
+            }
+        }
     }
 }
