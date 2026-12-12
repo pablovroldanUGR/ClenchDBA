@@ -142,11 +142,24 @@ public class ConexAPI {
         }
     }
 
-    public ResponseLAB getSensor(int runID, String sensorId){
+    public ResponseLAB getSensor(int runID, String sensorId, int... agentId){
         HttpClient http = HttpClient.newHttpClient();
 
+        String urlString = this.api + "/runs/" + String.valueOf(runID);
+        
+        if(agentId.length == 1){
+            urlString += "/agents/";
+            urlString += String.valueOf(agentId[0]);
+        }
+        
+        urlString += "/perceptions/";
+        urlString += sensorId;
+
+        
+        
+        
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(this.api + "/runs/" + String.valueOf(runID) + "/perceptions/" + sensorId))
+                .uri(URI.create(urlString))
                 .header("Authorization", "Bearer " + this.token)
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build();
@@ -172,14 +185,72 @@ public class ConexAPI {
         }
     }
 
-    public ResponseLAB executeAction(int runID, String actionCode){
+    public ResponseLAB executeAction(int runID, String actionCode, int... agentId){
         HttpClient http = HttpClient.newHttpClient();
-
+        
+        String urlString = this.api + "/runs/" + String.valueOf(runID);
+        
+        if(agentId.length == 1){
+            urlString += "/agents/";
+            urlString += String.valueOf(agentId[0]);
+        }
+        
         JsonObject body = new JsonObject();
         body.addProperty("actionCode", actionCode);
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(this.api + "/runs/" + String.valueOf(runID) + "/actions"))
+                .uri(URI.create(urlString + "/actions"))
+                .header("Authorization", "Bearer " + this.token)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
+                .build();
+        
+        try{
+            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            try{
+                validateResponse(responseHTTP);
+            }
+            catch (Exception e){
+                Main.printGUI("[API][ERROR] " + e.getMessage());
+                return null;
+            }
+
+            String responseString = responseHTTP.body();
+
+            return new ResponseLAB(responseString);
+        }
+        catch (Exception e){
+            Main.printGUI("[API][ERROR] No se pudo ejecutar la acción " + actionCode + ": " + e.getMessage());
+            return null;
+        }
+    }
+    
+    public ResponseLAB executeAction(int runID, int agentId, String actionCode, String kind, int objectiveID){
+        HttpClient http = HttpClient.newHttpClient();
+
+        JsonObject body = new JsonObject();
+        body.addProperty("actionCode", actionCode);
+        
+        
+        if((kind != null && !kind.isEmpty()) || objectiveID > 0){
+            
+            JsonObject requestObject = new JsonObject();
+            
+            if(kind != null && !kind.isEmpty()){
+                requestObject.addProperty("kind", kind);
+            }
+            
+            if(objectiveID > 0){
+                requestObject.addProperty("objectiveID", objectiveID);
+            }
+            
+            body.add("request", requestObject);
+        }
+        
+        
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(this.api + "/runs/" + String.valueOf(runID) + "/agents/" + String.valueOf(agentId) + "/actions"))
                 .header("Authorization", "Bearer " + this.token)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString()))
