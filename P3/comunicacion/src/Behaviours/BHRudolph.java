@@ -10,7 +10,6 @@ import entorno.Main;
 import jade.core.AID;
 import jade.core.behaviours.CyclicBehaviour;
 import jade.lang.acl.ACLMessage;
-import jade.lang.acl.MessageTemplate;
 
 /**
  * Rudolph activa el primer destino y comprueba las recogidas mediante el entorno.
@@ -46,10 +45,6 @@ public class BHRudolph extends CyclicBehaviour {
         }
 
         try {
-            if (request.getPerformative() != ACLMessage.QUERY_REF) {
-                throw new IllegalArgumentException("Se esperaba QUERY_REF.");
-            }
-
             String body = extractBody(request.getContent());
 
             if (body == null) {
@@ -93,7 +88,7 @@ public class BHRudolph extends CyclicBehaviour {
             rudolph.printMessage(" No se pudo atender al buscador: " + e.getMessage());
             if (environment != null && environment.getStatus() != null
                     && environment.getStatus() != RunStatus.ACTIVE) {
-                // El buscador actual sabe detenerse al recibir un estado terminal.
+                // El buscador sabe detenerse al recibir un estado terminal.
                 sendStatus(request);
             } else {
                 reply(request, ACLMessage.FAILURE, e.getMessage());
@@ -102,12 +97,20 @@ public class BHRudolph extends CyclicBehaviour {
     }
 
     private ACLMessage getRequest() {
-        MessageTemplate template = MessageTemplate.and(
-                MessageTemplate.MatchSender(new AID(Main.SEARCHER_ID, AID.ISLOCALNAME)),
-                MessageTemplate.MatchConversationId(AgentSearcher.CONVERSATION_ID_RUDOLPH)
-        );
-
-        return rudolph.receive(template);
+        
+        ACLMessage request = rudolph.blockingReceive();
+                
+        if(request == null || request.getSender() == null)
+            return null;
+       
+        AID searcherID = new AID(Main.SEARCHER_ID,AID.ISLOCALNAME);
+        String convID = AgentSearcher.CONVERSATION_ID_RUDOLPH;
+        
+        if(!convID.equals(request.getConversationId()) || !request.getSender().equals(
+        searcherID) || request.getPerformative() != ACLMessage.QUERY_REF)
+            request = null;
+        
+        return request;
     }
 
     private String extractBody(String content) {
