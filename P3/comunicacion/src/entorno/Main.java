@@ -1,7 +1,6 @@
 package entorno;
 
-import Agents.AgentTemp;
-import Agents.AgentGrid;
+import Agents.*;
 import UI.GUI;
 import common.CellType;
 import common.Pair;
@@ -114,10 +113,22 @@ public class Main {
                     throw new IllegalStateException("No se pudo confirmar una run activa.");
                 }
 
-                //AgentController gridAgent = agentContainer.createNewAgent
-                //("Grid", AgentGrid.class.getName(), new Object[]{});
-
-                //gridAgent.start();
+                AgentController santaAgent = agentContainer.createNewAgent
+                (SANTA_ID, AgentSanta.class.getName(), new Object[]{});
+                
+                AgentController searcherAgent = agentContainer.createNewAgent
+                (SEARCHER_ID, AgentSearcher.class.getName(), new Object[]{});
+                
+                AgentController elfAgent = agentContainer.createNewAgent
+                (ELF_ID, AgentElf.class.getName(), new Object[]{});
+                
+                AgentController rudolphAgent = agentContainer.createNewAgent
+                (RUDOLPH_ID, AgentRudolph.class.getName(), new Object[]{});
+                
+                santaAgent.start();                
+                searcherAgent.start();
+                elfAgent.start();
+                rudolphAgent.start();
             }
         } 
         catch (Exception e){

@@ -75,6 +75,19 @@ public class GUI extends javax.swing.JFrame {
         challengeSelector.setBackground(SURFACE);
         challengeSelector.setForeground(TEXT);
         jLabel1.setForeground(TEXT);
+        
+        // Para que al cerrar la ventana se cierre la run
+        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                if(Main.getRunStatus() == RunStatus.ACTIVE)
+                    Main.closeRun();
+                
+                dispose();
+                System.exit(0);
+            }
+        });
     }
     
     public void printText(String text){

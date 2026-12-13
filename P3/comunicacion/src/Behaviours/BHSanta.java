@@ -1,6 +1,7 @@
 package Behaviours;
 
 import Agents.AgentSanta;
+import Agents.AgentSearcher;
 import common.RunStatus;
 import entorno.EnviromentChristmasRescue;
 import entorno.Main;
@@ -69,7 +70,7 @@ public class BHSanta extends Behaviour {
 
         message.addReceiver(searcher);
         message.setConversationId(CONVERSATION_ID);
-        message.setContent(wrapSantaMessage("encontrarBuscador"));
+        message.setContent(wrapSantaMessage("Quiero un buscador"));
 
         santa.send(message);
 
@@ -78,11 +79,19 @@ public class BHSanta extends Behaviour {
     
     private void waitForProposal(){
         proposal = santa.blockingReceive();
+        boolean contentOk = false;
         
-        if(proposal.getConversationId().equals(this.CONVERSATION_ID)){
-            state = State.VALIDATE_CANDIDATE;
+        if(proposal.getConversationId().equals(this.CONVERSATION_ID) && proposal.getPerformative() == ACLMessage.PROPOSE){
+            String content = proposal.getContent();
+            
+            content = extractBody(content);
+            
+            if(content != null){
+                contentOk = content.equals("Yo busco");
+                state = State.VALIDATE_CANDIDATE;
+            }
         }
-        else{
+        if(!contentOk){
             santa.printMessage("Error en el protocolo de conversacion.");
             santa.doDelete();
         }
@@ -105,7 +114,7 @@ public class BHSanta extends Behaviour {
         ACLMessage reply = proposal.createReply();
         
         reply.setPerformative(ACLMessage.ACCEPT_PROPOSAL);
-        reply.setContent(wrapSantaMessage("runID=" + environment.getRunId()));
+        reply.setContent(wrapSantaMessage("Empieza a buscar"));
         
         santa.send(reply);
         
@@ -114,11 +123,19 @@ public class BHSanta extends Behaviour {
     
     private void waitForCompletion(){
         completionMessage = santa.blockingReceive();
+        boolean contentOk = false;
         
-        if(proposal.getConversationId().equals(this.CONVERSATION_ID)){
-            state = State.VERIFY_DELIVERY;
+        if(completionMessage.getConversationId().equals(this.CONVERSATION_ID) && completionMessage.getPerformative() == ACLMessage.INFORM){
+            String content = completionMessage.getContent();
+            
+            content = extractBody(content);
+            
+            if(content != null){
+                contentOk = content.equals("He llegado a la cabania");
+                state = State.VERIFY_DELIVERY;
+            }
         }
-        else{
+        if(!contentOk){
             santa.printMessage("Error en el protocolo de conversacion.");
             santa.doDelete();
         }
@@ -135,6 +152,8 @@ public class BHSanta extends Behaviour {
             reply.setPerformative(ACLMessage.INFORM);
             reply.setContent(wrapSantaMessage("HoHoHo!"));
             
+            santa.send(reply);
+            
             state = State.FINISHED;
         }
         else {
@@ -148,19 +167,18 @@ public class BHSanta extends Behaviour {
     }
 
     private String extractBody(String content) {
-        if (content == null
-                || !content.startsWith(TO_SANTA_START)
-                || !content.endsWith(TO_SANTA_END)
-                || content.length()
-                    < TO_SANTA_START.length() + TO_SANTA_END.length()) {
-
-            return null;
+        String out = null;
+        
+        if (content != null
+                && content.startsWith(TO_SANTA_START)
+                && content.endsWith(TO_SANTA_END)
+                && content.length()
+                    >= TO_SANTA_START.length() + TO_SANTA_END.length()) {
+            
+            out = content.substring(TO_SANTA_START.length(), content.length() - TO_SANTA_END.length());
         }
-
-        return content.substring(
-                TO_SANTA_START.length(),
-                content.length() - TO_SANTA_END.length()
-        );
+        
+        return out;
     }
 
     @Override

@@ -14,10 +14,6 @@ public abstract class BasicAgent extends Agent{
         Main.printGUI(name + msg);
     }
     
-    public Environment getEnvironment(){
-        return this.environment;
-    }
-
     @Override
     protected void takeDown(){
         try{

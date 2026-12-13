@@ -37,17 +37,15 @@ public class BHGrid extends Behaviour {
     @Override
     public void action() {
 
-        grid = (EnvironmentGrid) ((AgentGrid) myAgent).getEnvironment();
+        grid = (EnvironmentGrid) ((AgentGrid) myAgent).environment;
 
 
         try {
             grid.checkStatus();
 
-
             if (grid.runStatus == RunStatus.ACTIVE) {
-
-                Pair<Integer, Integer> objetivo = grid.getTargetPos();
                 Pair<Integer, Integer> position = grid.getPos();
+                Pair<Integer, Integer> objetivo = grid.getTargetPos();
                 ((AgentGrid) myAgent).position = position;
 
                 bumpers = grid.getBumpers();
