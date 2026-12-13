@@ -96,6 +96,10 @@ public abstract class Environment {
     public RunStatus getStatus(){
         return this.runStatus;
     }
+    
+    public int getRunId(){
+        return this.runID;
+    }
 
     public RunStatus closeRun() throws IOException, InterruptedException {
         if (this.runID == -1) {

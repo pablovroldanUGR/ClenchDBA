@@ -254,7 +254,6 @@ public class BHGrid extends Behaviour {
 
     @Override
     public int onEnd() {
-        Main.printGUI("[GRID][RUN] Terminada con estado: " + grid.runStatus);
         myAgent.doDelete();
 
         return this.exitCode;

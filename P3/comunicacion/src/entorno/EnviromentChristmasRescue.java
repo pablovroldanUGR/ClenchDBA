@@ -13,6 +13,7 @@ import static common.Direction.EAST;
 import static common.Direction.NORTH;
 import static common.Direction.SOUTH;
 import static common.Direction.WEST;
+import common.RunStatus;
 
 public class EnviromentChristmasRescue extends EnvironmentGrid {
 
@@ -48,6 +49,7 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     // ---------------------------------------------
     // -------  EL BUSCADOR ESTA  HEREDADO  --------
     // ---------------------------------------------
+
     // ---------------------------------------------
     // ----------------  RUDOLPH  ------------------
     // ---------------------------------------------
@@ -123,12 +125,22 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     // ---------------------------------------------
     // -----------------  SANTA  -------------------
     // ---------------------------------------------
-    public void seekerValidation() {
+    
+    public void searcherValidation(){
         if (this.runID != -1) {
             ResponseLAB response = api.executeAction(runID, ACTION_VALIDATE, super.agents.get(ROL_SANTA).agentID);
             if (response != null) {
                 this.runStatus = response.runStatus;
             }
+            if(this.runStatus == RunStatus.FAILED){
+                try{
+                    closeRun();
+                }
+                catch (Exception e){
+                    Main.printGUI("[CHRISTMAS RESCUE][ERROR] " + e.getMessage());
+                }
+            }
+            
         } else {
             Main.printGUI(this.envName + "[ERROR] No se pudo validar candidato: no hay una run iniciada.");
         }

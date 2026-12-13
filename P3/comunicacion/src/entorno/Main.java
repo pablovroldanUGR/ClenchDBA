@@ -18,6 +18,11 @@ public class Main {
     public static final int MAP_COL = 60;
     public static final int MAP_ROWS = 60;
     
+    public static final String SEARCHER_ID = "Searcher";
+    public static final String SANTA_ID = "Santa";
+    public static final String RUDOLPH_ID = "Rudolph";
+    public static final String ELF_ID = "Elf";
+    
     private static Environment environment;
     private static GUI gui;
             

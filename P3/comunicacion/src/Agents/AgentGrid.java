@@ -13,10 +13,10 @@ public class AgentGrid extends BasicAgent{
     @Override
     protected void setup() {
         // El nombre, el entorno y el cierre de la partida los gestiona BasicAgent.
-        this.name = "[GRID][AGENTE] ";
+        this.name = "[GRID][AGENTE]: ";
         this.environment = Environment.getInstance("Grid");
 
-        energy = ((EnvironmentGrid) getEnvironment()).getEnergyLeft();
+        energy = ((EnvironmentGrid) this.environment).getEnergyLeft();
         
         printMessage("Agente Grid Iniciado");
         addBehaviour(new BHGrid());
