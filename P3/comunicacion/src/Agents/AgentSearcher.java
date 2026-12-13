@@ -4,6 +4,7 @@ import Behaviours.BHGrid;
 import Behaviours.BHSearcherFirst;
 import Behaviours.BHSearcherFinal;
 import Behaviours.BHSearcherGetObjective;
+import Behaviours.BHObjectiveConfirm;
 import entorno.EnviromentChristmasRescue;
 import entorno.Environment;
 import entorno.Main;
@@ -25,6 +26,7 @@ public class AgentSearcher extends AgentGrid {
     public static final String SEARCHER_END = "En Plan";
     
     public boolean searching = false;
+    public boolean needConfirm = false;
     
     @Override
     protected void setup() {
@@ -59,12 +61,17 @@ public class AgentSearcher extends AgentGrid {
         
         BHGrid gridBehaviour = new BHGrid();
         gridBehaviour.setDataStore(ds);
+        
+        BHObjectiveConfirm objectiveConfirm = new BHObjectiveConfirm();
+        gridBehaviour.setDataStore(ds);
+        
 
         BHSearcherFinal finalBehaviour = new BHSearcherFinal();
         finalBehaviour.setDataStore(ds);
         
         misionLoop.addSubBehaviour(objectiveBh);
         misionLoop.addSubBehaviour(gridBehaviour);
+        misionLoop.addSubBehaviour(objectiveConfirm);
         
         seq.addSubBehaviour(firstBehaviour);
         seq.addSubBehaviour(misionLoop);
