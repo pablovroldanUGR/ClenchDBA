@@ -10,58 +10,53 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class EnvironmentGrid extends Environment {
-    private String AGENT_ROLE_CODE = "PRINCIPAL";
+    protected String AGENT_ROLE_CODE = "PRINCIPAL";
+    
+    protected String envName = "";
     
     //Nombres de sensores
-    private String SENSOR_POSITION = "";
-    private String SENSOR_BUMPERS = "";
+    protected String SENSOR_POSITION = "";
+    protected String SENSOR_BUMPERS = "";
     private String SENSOR_TAGET_POS = "";
-    private String SENSOR_ENERGY = "";
+    protected String SENSOR_ENERGY = "";
     
     //Nombres de acciones
-    private String ACTION_MOVE_NORTH = "";
-    private String ACTION_MOVE_EAST = "";
-    private String ACTION_MOVE_WEST = "";
-    private String ACTION_MOVE_SOUTH = "";
+    protected String ACTION_MOVE_NORTH = "";
+    protected String ACTION_MOVE_EAST = "";
+    protected String ACTION_MOVE_WEST = "";
+    protected String ACTION_MOVE_SOUTH = "";
 
     // Estado del entorno
-    private Pair<Integer, Integer> position;
-    private ArrayList<CellType> directions_status; // 0 = north, 1 = east, 2 = south, 3 = west
-    private Pair<Integer, Integer> target_pos;
-    private int energy_left;
+    protected Pair<Integer, Integer> position;
+    private Pair<Integer, Integer> current_target_pos;
+    protected int energy_left;
 
     // Representación del entorno
-    private Map<Pair<Integer, Integer>, CellType> grid_map = new HashMap<>();   //CAMBIO: AHORA ES UN HASHMAP
+    protected Map<Pair<Integer, Integer>, CellType> grid_map = new HashMap<>();   //CAMBIO: AHORA ES UN HASHMAP
 
     protected EnvironmentGrid() {
         super();
 
         this.position = new Pair<>();
-        this.directions_status = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            this.directions_status.add(CellType.UNKNOWN);
-        }
-        this.target_pos = new Pair<>();
+        this.current_target_pos = new Pair<>();
         this.energy_left = -1;
+        
+        this.envName = "[ENVGRID]";
     }
 
     protected void resetEnvironment() {
         this.position.clear();
-        this.target_pos.clear();
-
-        for (int i = 0; i < 4; i++) {
-            this.directions_status.set(i, CellType.UNKNOWN);
-        }
+        this.current_target_pos.clear();
 
         this.energy_left = -1;
         grid_map.clear();
     }
 
-    private CellType getCell(int row, int col) {
+    protected CellType getCell(int row, int col) {
         return grid_map.getOrDefault(new Pair<>(row, col), CellType.UNKNOWN);
     }
 
-    private void setCell(int row, int col, CellType type) {
+    protected void setCell(int row, int col, CellType type) {
         Pair<Integer, Integer> cellPosition = new Pair<>(row, col);
         if (type == CellType.UNKNOWN) {
             grid_map.remove(cellPosition);
@@ -70,24 +65,15 @@ public class EnvironmentGrid extends Environment {
         }
     }
 
-    private Pair<Integer, Integer> getAgentMapPosition() {
-        Integer row = position.getFirst();
-        Integer col = position.getSecond();
-        if (row == null || col == null || row < 0 || col < 0) {
-            return null;
-        }
-        return new Pair<>(row, col);
-    }
-
-    private void updateGridMap() {
-        Main.updateMap(grid_map, getAgentMapPosition());
+    protected void updateGridMap() {
+        Main.updateMap(grid_map, this.position);
         Main.updateInfo(this.toString());
     }
 
     public Pair<Integer, Integer> getPos() {
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, this.SENSOR_POSITION);
+            ResponseLAB response = api.getSensor(this.runID, this.SENSOR_POSITION, super.agents.get(AGENT_ROLE_CODE).agentID);
 
             if (response != null) {
 
@@ -99,7 +85,7 @@ public class EnvironmentGrid extends Environment {
                 updateGridMap();
             }
         } else {
-            Main.printGUI("[GRID][ERROR] No se puede leer la posición: no hay una run iniciada.");
+            Main.printGUI(this.envName + "[ERROR] No se puede leer la posición: no hay una run iniciada.");
         }
 
         return this.position;
@@ -156,12 +142,12 @@ public class EnvironmentGrid extends Environment {
                 }
 
                 if (mapChanged) {
-                    Main.updateMap(grid_map, getAgentMapPosition());
+                    Main.updateMap(grid_map, this.position);
                     Main.updateInfo(this.toString());
                 }
             }
         } else {
-            Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se pueden leer los bumpers: no hay una run iniciada.");
+            Main.printGUI(this.envName + "[ERROR] No se pueden leer los bumpers: no hay una run iniciada.");
         }
 
         return bumpers;
@@ -176,25 +162,25 @@ public class EnvironmentGrid extends Environment {
             if (response != null) {
 
                 this.runStatus = response.runStatus;
-                this.target_pos.setFirst(Integer.valueOf(response.value.get("y")) + 1);
-                this.target_pos.setSecond(Integer.valueOf(response.value.get("x")) + 1);
+                this.current_target_pos.setFirst(Integer.valueOf(response.value.get("y")) + 1);
+                this.current_target_pos.setSecond(Integer.valueOf(response.value.get("x")) + 1);
 
-                if (!this.target_pos.equals(this.position)) {
-                    this.setCell(this.target_pos.getFirst(), this.target_pos.getSecond(), CellType.GOAL);
+                if (!this.current_target_pos.equals(this.position)) {
+                    this.setCell(this.current_target_pos.getFirst(), this.current_target_pos.getSecond(), CellType.GOAL);
                     updateGridMap();
                 }
             }
         } else {
-            Main.printGUI("[GRID][ERROR] No se puede leer el objetivo: no hay una run iniciada.");
+            Main.printGUI(this.envName + "[ERROR] No se puede leer el objetivo: no hay una run iniciada.");
         }
 
-        return target_pos;
+        return current_target_pos;
     }
 
     public int getEnergyLeft() {
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, this.SENSOR_ENERGY);
+            ResponseLAB response = api.getSensor(this.runID, this.SENSOR_ENERGY, super.agents.get(AGENT_ROLE_CODE).agentID);
 
             if (response != null) {
 
@@ -207,7 +193,7 @@ public class EnvironmentGrid extends Environment {
                 System.out.println("Algo salio mal. Response = null (Grid.getEnergyLeft)");
             }
         } else {
-            Main.printGUI("[GRID][ERROR] No se puede leer la energía: no hay una run iniciada.");
+            Main.printGUI(this.envName + "[ERROR] No se puede leer la energía: no hay una run iniciada.");
         }
 
         return energy_left;
@@ -231,19 +217,14 @@ public class EnvironmentGrid extends Environment {
                     action = ACTION_MOVE_WEST;
                     break;
                 default:
-                    Main.printGUI("[GRID][ERROR] Dirección de movimiento no válida: " + dir);
+                    Main.printGUI(this.envName + "[ERROR] Dirección de movimiento no válida: " + dir);
                     return;
             };
 
-            ResponseLAB response = api.executeAction(this.runID, action);
+            ResponseLAB response = api.executeAction(this.runID, action, super.agents.get(AGENT_ROLE_CODE).agentID);
 
             if (response != null) {
                 this.runStatus = response.runStatus;
-                /*Main.printGUI("[GRID][ACTION] El agente realiza acción " + dir
-                        + " — " + response.actionStatus
-                        + (response.reasonCodeAction == null || response.reasonCodeAction.isBlank()
-                                ? ""
-                                : " (" + response.reasonCodeAction + ")"));*/
             }
 
             Integer oldRow = this.position.getFirst();
@@ -255,12 +236,12 @@ public class EnvironmentGrid extends Environment {
             getPos();
 
         } else {
-            Main.printGUI("[GRID][ERROR] No se puede mover el agente: no hay una run iniciada.");
+            Main.printGUI(this.envName + "[ERROR] No se puede mover el agente: no hay una run iniciada.");
         }
 
     }
 
-    private boolean isValidGridPos(int row, int col) {
+    protected boolean isValidGridPos(int row, int col) {
         // Al ser un HashMap, no tiene tamaño máximoá
         return row >= 0 && col >= 0;
     }
@@ -268,7 +249,7 @@ public class EnvironmentGrid extends Environment {
     public String toString() {
 
         return "Challenge:" + this.challengeID + "\n" + "Posición Agente: [ " + this.position.getFirst() + " ][ " + this.position.getSecond() + " ]\n"
-                + "Posición Objetivo : [ " + this.target_pos.getFirst() + " ][ " + this.target_pos.getSecond() + " ]\n"
+                + "Posición Objetivo : [ " + this.current_target_pos.getFirst() + " ][ " + this.current_target_pos.getSecond() + " ]\n"
                 + "Energía: " + this.energy_left;
     }
     
