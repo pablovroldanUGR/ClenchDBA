@@ -22,8 +22,8 @@ public class AgentSearcher extends AgentGrid {
     public static final String CONVERSATION_ID_ELF = "translate";
     public static final String CONVERSATION_ID_RUDOLPH = "objective";
     
-    public static final String SEARCHER_START = "Bro";
-    public static final String SEARCHER_END = "En Plan";
+    public static final String SEARCHER_START = "Bro ";
+    public static final String SEARCHER_END = " En Plan";
     
     public boolean searching = false;
     public boolean needConfirm = false;
@@ -61,7 +61,7 @@ public class AgentSearcher extends AgentGrid {
         
         BHGrid gridBehaviour = new BHGrid();
         gridBehaviour.setDataStore(ds);
-        
+
         BHObjectiveConfirm objectiveConfirm = new BHObjectiveConfirm();
         gridBehaviour.setDataStore(ds);
         
@@ -88,8 +88,9 @@ public class AgentSearcher extends AgentGrid {
         msg.setConversationId(AgentSearcher.CONVERSATION_ID_ELF);
         msg.setContent(content);
         
-        
+        send(msg);
         ACLMessage reply = blockingReceive();
+        
         if(reply.getConversationId().equals(AgentSearcher.CONVERSATION_ID_ELF) && reply.getPerformative() == ACLMessage.INFORM){
             out =  reply.getContent();
         }

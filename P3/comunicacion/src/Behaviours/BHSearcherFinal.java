@@ -11,18 +11,23 @@ public class BHSearcherFinal extends OneShotBehaviour{
     
     @Override
     public void action() {
+        
+        searcher = (AgentSearcher) myAgent;
         send_deliver();
         get_confirm();
     }
     
     private void send_deliver(){
-        String translated = searcher.translateElf("He llegado a la cabania");
+        String translated = searcher.translateElf(AgentSearcher.SEARCHER_START + 
+                "He llegado a la cabania" + AgentSearcher.SEARCHER_END);
         
         msg = new ACLMessage(ACLMessage.INFORM);
         
         msg.addReceiver(searcher.santa);
-        msg.setConversationId(AgentSearcher.CONVERSATION_ID_SANTA);
+        msg.setConversationId(searcher.CONVERSATION_ID_SANTA);
         msg.setContent(translated);
+        
+        searcher.send(msg);
     }
     
     private void get_confirm(){
@@ -30,7 +35,8 @@ public class BHSearcherFinal extends OneShotBehaviour{
         boolean contentOk = false;
         String content = "";
         
-        if(santaConfirm.getConversationId().equals(searcher.CONVERSATION_ID_SANTA) && santaConfirm.getPerformative() == ACLMessage.CFP){
+        if(santaConfirm.getConversationId().equals(searcher.CONVERSATION_ID_SANTA)
+                && santaConfirm.getPerformative() == ACLMessage.INFORM){
             content = searcher.translateElf(santaConfirm.getContent());
             
             content = searcher.extractBody(content);

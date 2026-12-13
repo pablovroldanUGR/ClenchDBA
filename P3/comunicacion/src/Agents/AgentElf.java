@@ -36,12 +36,6 @@ public class AgentElf extends BasicAgent {
     
     @Override
     protected void takeDown(){
-        printMessage("--->Agente finalizado<---");
-        try{
-            enviroment.closeRun();
-        }
-        catch (Exception e){
-            printMessage("Error al terminar la run por parte del agente. Respuesta del entorno: " + e.getMessage());
-        }
+        Main.printGUI("Agente elfo finalizado.");
     }
 }

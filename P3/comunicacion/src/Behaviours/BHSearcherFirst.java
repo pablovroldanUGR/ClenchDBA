@@ -43,7 +43,8 @@ public class BHSearcherFirst extends OneShotBehaviour{
     }
     
     private void propose(){
-        String translated = searcher.translateElf("Yo busco");
+        String translated = searcher.translateElf(AgentSearcher.SEARCHER_START + "Yo busco"
+                + AgentSearcher.SEARCHER_END);
         
         proposal = santaCFP.createReply();
         
