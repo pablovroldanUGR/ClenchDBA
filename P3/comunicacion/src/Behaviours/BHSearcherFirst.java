@@ -1,5 +1,6 @@
 package Behaviours;
 import Agents.AgentSearcher;
+import entorno.EnviromentChristmasRescue;
 import jade.core.behaviours.OneShotBehaviour;
 import jade.lang.acl.ACLMessage;
 
@@ -13,15 +14,22 @@ public class BHSearcherFirst extends OneShotBehaviour{
     @Override
     public void action() {
         searcher = (AgentSearcher) myAgent;
+
+        if (!wait_CFP()) {
+            return;
+        }
         
-        wait_CFP();
         propose();
-        wait_ok();
-        
+
+        if (!wait_ok()) {
+            return;
+        }
+
+        searcher.energy = ((EnviromentChristmasRescue) searcher.environment).getEnergyLeft();
         searcher.searching = true;
     }
     
-    private void wait_CFP(){
+    private boolean wait_CFP(){
         santaCFP = searcher.blockingReceive();
         boolean contentOk = false;
         
@@ -38,24 +46,25 @@ public class BHSearcherFirst extends OneShotBehaviour{
         if(!contentOk){
             searcher.printMessage("Error en el protocolo de conversacion buscador-santa.");
             searcher.doDelete();
+            return false;
         }
 
+        return true;
     }
     
     private void propose(){
-        String translated = searcher.translateElf(AgentSearcher.SEARCHER_START + "Yo busco"
-                + AgentSearcher.SEARCHER_END);
+        String translated = searcher.translateElf(searcher.wrapSearcherMessage("Yo busco"));
         
         proposal = santaCFP.createReply();
         
         proposal.setPerformative(ACLMessage.PROPOSE);
-        proposal.setContent(searcher.wrapSearcherMessage(translated));
+        proposal.setContent(translated);
         proposal.setConversationId(AgentSearcher.CONVERSATION_ID_SANTA);
         
         searcher.send(proposal);
     }
     
-    private void wait_ok(){
+    private boolean wait_ok(){
         ACLMessage msg = searcher.blockingReceive();
         
         boolean contentOk = false;
@@ -73,6 +82,9 @@ public class BHSearcherFirst extends OneShotBehaviour{
         if(!contentOk){
             searcher.printMessage("Me he portado mal.");
             searcher.doDelete();
+            return false;
         }
+
+        return true;
     }
 }

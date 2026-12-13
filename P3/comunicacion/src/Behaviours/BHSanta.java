@@ -146,7 +146,7 @@ public class BHSanta extends Behaviour {
         
         this.environment.deliverValidation();
             
-        if(this.environment.runStatus == RunStatus.ACTIVE){
+        if(this.environment.runStatus == RunStatus.SUCCEEDED){
             
             ACLMessage reply = completionMessage.createReply();
             reply.setPerformative(ACLMessage.INFORM);

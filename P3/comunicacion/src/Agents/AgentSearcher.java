@@ -5,7 +5,6 @@ import Behaviours.BHSearcherFirst;
 import Behaviours.BHSearcherFinal;
 import Behaviours.BHSearcherGetObjective;
 import Behaviours.BHObjectiveConfirm;
-import entorno.EnviromentChristmasRescue;
 import entorno.Environment;
 import entorno.Main;
 import jade.core.AID;
@@ -30,11 +29,8 @@ public class AgentSearcher extends AgentGrid {
     
     @Override
     protected void setup() {
-        super.setup();
         this.name = "[SEARCHER] ";
         this.environment = Environment.getInstance("Rescue");
-        
-        this.energy = ((EnviromentChristmasRescue) this.environment).getEnergyLeft();
                 
         SequentialBehaviour seq = new SequentialBehaviour();
         SequentialBehaviour misionLoop = new SequentialBehaviour(this) {
@@ -63,7 +59,7 @@ public class AgentSearcher extends AgentGrid {
         gridBehaviour.setDataStore(ds);
 
         BHObjectiveConfirm objectiveConfirm = new BHObjectiveConfirm();
-        gridBehaviour.setDataStore(ds);
+        objectiveConfirm.setDataStore(ds);
         
 
         BHSearcherFinal finalBehaviour = new BHSearcherFinal();
