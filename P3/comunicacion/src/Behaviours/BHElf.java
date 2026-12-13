@@ -3,6 +3,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package Behaviours;
+import common.RunStatus;
 import jade.core.behaviours.CyclicBehaviour;
 import jade.lang.acl.ACLMessage;
 
@@ -23,9 +24,9 @@ public class BHElf extends CyclicBehaviour {
     
     @Override
     public void action(){
-         ACLMessage request = myAgent.blockingReceive();
+        ACLMessage request = myAgent.blockingReceive();
 
-         String translated = translate(request.getContent());
+        String translated = translate(request.getContent());
         
         ACLMessage reply = request.createReply();
         reply.setPerformative(ACLMessage.INFORM);

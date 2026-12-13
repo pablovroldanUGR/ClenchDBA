@@ -1,67 +1,50 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Agents;
 
+import Behaviours.BHGrid;
+import Behaviours.BHSearcherFirst;
+import Behaviours.BHSearcherSecond;
 import entorno.EnviromentChristmasRescue;
 import entorno.Environment;
 import entorno.Main;
-import Behaviours.BHGrid;
-import common.Direction;
-import common.Pair;
-import common.RunStatus;
-import entorno.EnvironmentGrid;
+import jade.core.AID;
+import jade.core.behaviours.DataStore;
+import jade.core.behaviours.SequentialBehaviour;
 
 /**
  *
  * @author neocofias1258
  */
-public class AgentSearcher extends BasicAgent {
-    
-    private EnviromentChristmasRescue enviroment;
-
-    // Para imprimir mensajes
-    private String name = "[GRID][AGENTE] ";
-    private Direction direction = null;
-    public Pair<Integer, Integer> position = new Pair();
-    public int energy = -1;
-    
-    // Conexion al entorno
-    private EnviromentChristmasRescue rescue;
+public class AgentSearcher extends AgentGrid {
+    private AID santa = new AID(Main.SANTA_ID, AID.ISLOCALNAME);
     
     @Override
     protected void setup() {
-        this.rescue = (EnviromentChristmasRescue) Environment.getInstance("Rescue");
+        super.setup();
+        this.name = "[SEARCHER] ";
+        this.environment = Environment.getInstance("Rescue");
         
-        energy = rescue.getEnergyLeft();
+        this.energy = ((EnviromentChristmasRescue) this.environment).getEnergyLeft();
+                
+        SequentialBehaviour seq = new SequentialBehaviour();
+        DataStore ds = new DataStore();
+        seq.setDataStore(ds);
+        
+        BHSearcherFirst firstBehaviour = new BHSearcherFirst();
+        firstBehaviour.setDataStore(ds);
+        
+        BHGrid gridBehaviour = new BHGrid();
+        gridBehaviour.setDataStore(ds);
+
+        BHSearcherSecond finalBehaviour = new BHSearcherSecond();
+        finalBehaviour.setDataStore(ds);
         
         printMessage("Agente Searcher Iniciado");
-        addBehaviour(new BHGrid());
-    }
-
-    public void printMessage(String msg) {
-        Main.printGUI(name + msg);
-    }
-    
-    public EnviromentChristmasRescue getEnvironment(){
-        return this.rescue;
-    }
-    
-    public Direction getDirection(){
-        return this.direction;
-    }
-
-    @Override
-    protected void takeDown(){
-        try{
-            if (rescue.runStatus == RunStatus.ACTIVE) {
-                rescue.closeRun();
-            }
-            Main.printGUI("[GRID][AGENTE] Finalizado.");
-        }
-        catch (Exception e){
-            Main.printGUI("[GRID][ERROR] No se pudo cerrar la run: " + e.getMessage());
-        }
+        addBehaviour(firstBehaviour);
+        
+        printMessage("Agente Searcher Buscando");
+        addBehaviour(gridBehaviour);
+        
+        printMessage("Agente Searcher En ultima fase");
+        addBehaviour(finalBehaviour);
     }
 }

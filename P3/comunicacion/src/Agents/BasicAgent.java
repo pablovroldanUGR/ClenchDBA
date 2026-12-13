@@ -1,7 +1,6 @@
 package Agents;
 
 import api.AgentResponse;
-import common.RunStatus;
 import entorno.Environment;
 import entorno.Main;
 import jade.core.Agent;
@@ -22,13 +21,10 @@ public abstract class BasicAgent extends Agent{
     @Override
     protected void takeDown(){
         try{
-            if (environment.runStatus == RunStatus.ACTIVE) {
-                environment.closeRun();
-            }
-            Main.printGUI(this.name + " Finalizado.");
+            Main.printGUI(this.name + " Finalizado. Estado: " + this.environment.runStatus);
         }
         catch (Exception e){
-            Main.printGUI(this.name + "[ERROR] No se pudo cerrar la run: " + e.getMessage());
+            Main.printGUI(this.name + "[ERROR]: No se pudo cerrar la run: " + e.getMessage());
         }
     }
 }

@@ -13,11 +13,12 @@ import static common.Direction.EAST;
 import static common.Direction.NORTH;
 import static common.Direction.SOUTH;
 import static common.Direction.WEST;
+import common.RunStatus;
 
 public class EnviromentChristmasRescue extends Environment {
 
     // NOMBRE DE ROLES
-    private String ROL_SEEKER = "PRINCIPAL";
+    private String ROL_SEARCHER = "PRINCIPAL";
     private String ROL_SANTA = "SANTA";
     private String ROL_RUDOLPH = "RUDOLPH";
 
@@ -97,7 +98,7 @@ public class EnviromentChristmasRescue extends Environment {
     public Pair<Integer, Integer> getPos() {
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, SENSOR_POSITION, super.agents.get(ROL_SEEKER).agentID);
+            ResponseLAB response = api.getSensor(this.runID, SENSOR_POSITION, super.agents.get(ROL_SEARCHER).agentID);
 
             if (response != null) {
 
@@ -120,7 +121,7 @@ public class EnviromentChristmasRescue extends Environment {
 
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, SENSOR_BUMPERS, super.agents.get(ROL_SEEKER).agentID);
+            ResponseLAB response = api.getSensor(this.runID, SENSOR_BUMPERS, super.agents.get(ROL_SEARCHER).agentID);
 
             if (response != null) {
 
@@ -180,7 +181,7 @@ public class EnviromentChristmasRescue extends Environment {
     public int getEnergyLeft() {
         if (this.runID != -1) {
 
-            ResponseLAB response = api.getSensor(this.runID, SENSOR_ENERGY, super.agents.get(ROL_SEEKER).agentID);
+            ResponseLAB response = api.getSensor(this.runID, SENSOR_ENERGY, super.agents.get(ROL_SEARCHER).agentID);
 
             if (response != null) {
 
@@ -224,7 +225,7 @@ public class EnviromentChristmasRescue extends Environment {
                     return;
             };
 
-            ResponseLAB response = api.executeAction(this.runID, action, super.agents.get(ROL_SEEKER).agentID);
+            ResponseLAB response = api.executeAction(this.runID, action, super.agents.get(ROL_SEARCHER).agentID);
 
             if (response != null) {
                 this.runStatus = response.runStatus;
@@ -302,12 +303,21 @@ public class EnviromentChristmasRescue extends Environment {
     // -----------------  SANTA  -------------------
     // ---------------------------------------------
     
-    public void seekerValidation(){
+    public void searcherValidation(){
         if (this.runID != -1) {
             ResponseLAB response = api.executeAction(runID, ACTION_VALIDATE,super.agents.get(ROL_SANTA).agentID);
             if (response != null) {
                 this.runStatus = response.runStatus;
             }
+            if(this.runStatus == RunStatus.FAILED){
+                try{
+                    closeRun();
+                }
+                catch (Exception e){
+                    Main.printGUI("[CHRISTMAS RESCUE][ERROR] " + e.getMessage());
+                }
+            }
+            
         } else {
             Main.printGUI("[CHRISTMAS RESCUE][ERROR] No se pudo validar candidato: no hay una run iniciada.");
         }
@@ -348,7 +358,7 @@ public class EnviromentChristmasRescue extends Environment {
 
     protected void getActionsAndSensors() {
         for (String key : super.agents.keySet()) {
-            if (key.equals(ROL_SEEKER)) {
+            if (key.equals(ROL_SEARCHER)) {
                 for (String code : super.agents.get(key).actionCodes) {
                     if (code.contains("north")) {
                         ACTION_MOVE_NORTH = code;
