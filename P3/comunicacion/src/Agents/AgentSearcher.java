@@ -6,6 +6,7 @@ import Behaviours.BHSearcherFinal;
 import Behaviours.BHSearcherGetObjective;
 import Behaviours.BHObjectiveConfirm;
 import common.ChristmasObjective;
+import common.RunStatus;
 import entorno.Environment;
 import entorno.Main;
 import jade.core.AID;
@@ -35,16 +36,34 @@ public class AgentSearcher extends AgentGrid {
         
         this.environment = Environment.getInstance("Rescue");
         this.currentObjective = new ChristmasObjective();
+        debug("setup: entorno de rescate asignado; runId=" + environment.getRunId()
+                + "; estado=" + environment.runStatus);
                 
-        SequentialBehaviour seq = new SequentialBehaviour();
+        SequentialBehaviour seq = new SequentialBehaviour(this) {
+            @Override
+            protected boolean checkTermination(boolean currentDone, int currentResult) {
+                // Una misión cerrada no debe pasar al siguiente comportamiento.
+                return environment.runStatus != RunStatus.ACTIVE
+                        || super.checkTermination(currentDone, currentResult);
+            }
+        };
         SequentialBehaviour misionLoop = new SequentialBehaviour(this) {
             @Override
-            public int onEnd() {
-                if (searching) { 
-                    reset(); 
-                    seq.addSubBehaviour(this);
+            protected boolean checkTermination(boolean currentDone, int currentResult) {
+                if (!super.checkTermination(currentDone, currentResult)) {
+                    return false;
                 }
-                return super.onEnd();
+                debug("Ciclo de búsqueda terminado: searching=" + searching
+                        + "; objetivo=" + currentObjective + "; estado=" + environment.runStatus);
+                if (searching && environment.runStatus == RunStatus.ACTIVE) {
+                    // Repetimos aquí, antes de que la secuencia principal avance a la entrega.
+                    reset();
+                    debug("Ciclo de búsqueda reiniciado: siguiente paso, pedir otro objetivo a Rudolph.");
+                    return false;
+                }
+                debug("Ciclo de búsqueda finalizado; estado=" + environment.runStatus
+                        + "; objetivo=" + currentObjective);
+                return true;
             }
         };
         
@@ -78,6 +97,7 @@ public class AgentSearcher extends AgentGrid {
         seq.addSubBehaviour(finalBehaviour);
         
         addBehaviour(seq);
+        debug("Secuencia preparada: inicio -> ciclo (objetivo, movimiento, confirmación) -> entrega a Santa.");
         
     }
     
@@ -89,9 +109,9 @@ public class AgentSearcher extends AgentGrid {
         msg.setConversationId(AgentSearcher.CONVERSATION_ID_ELF);
         msg.setContent(content);
         
-        send(msg);
+        sendWithDebug(msg);
         
-        ACLMessage reply = blockingReceive();
+        ACLMessage reply = receiveWithDebug("INFORM del elfo con la traducción");
         
         
         if(reply.getConversationId().equals(AgentSearcher.CONVERSATION_ID_ELF) && reply.getPerformative() == ACLMessage.INFORM){

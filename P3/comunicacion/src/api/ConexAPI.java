@@ -242,7 +242,7 @@ public class ConexAPI {
             requestObject.addProperty("kind", kind);
             
             if(objectiveID.length == 1){
-                requestObject.addProperty("objectiveID", objectiveID[0]);
+                requestObject.addProperty("objectiveId", objectiveID[0]);
             }
             
             body.add("request", requestObject);

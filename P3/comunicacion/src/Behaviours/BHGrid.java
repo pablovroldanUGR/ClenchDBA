@@ -40,17 +40,26 @@ public class BHGrid extends Behaviour {
     public void action() {
 
         grid = (EnvironmentGrid) ((AgentGrid) myAgent).environment;
+        AgentGrid agent = (AgentGrid) myAgent;
 
         try {
+            agent.debug("BHGrid: ENTORNO -> checkStatus().");
             grid.checkStatus();
+            agent.debug("BHGrid: ENTORNO <- checkStatus(): estado=" + grid.runStatus);
 
             if (grid.runStatus == RunStatus.ACTIVE) {
+                agent.debug("BHGrid: ENTORNO -> getPos().");
                 position = grid.getPos();
+                agent.debug("BHGrid: ENTORNO <- getPos(): posicion=" + position);
+                agent.debug("BHGrid: ENTORNO -> getTargetPos().");
                 objetivo = grid.getTargetPos();
+                agent.debug("BHGrid: ENTORNO <- getTargetPos(): objetivo=" + objetivo);
                 ((AgentGrid) myAgent).position = position;
                 if (!position.equals(objetivo)) {
 
+                    agent.debug("BHGrid: ENTORNO -> getBumpers().");
                     bumpers = grid.getBumpers();
+                    agent.debug("BHGrid: ENTORNO <- getBumpers(): " + bumpers);
 
                     calculateOptimalCell(position, objetivo);
                     CellType optimalCellType = bumpers.get(optimalDirection);
@@ -80,6 +89,9 @@ public class BHGrid extends Behaviour {
                         followWall(hand_decision);
                         Main.printGUI("[COMPORTAMIENTO]: Mano " + hand_decision);
                     }
+                } else {
+                    agent.debug("BHGrid: OBJETIVO ALCANZADO en " + position
+                            + "; termina la navegación y se pasa al siguiente comportamiento.");
                 }
             }
 
@@ -205,8 +217,13 @@ public class BHGrid extends Behaviour {
     private void move(Direction nextDirection) {
 
         direction = nextDirection;
+        AgentGrid agent = (AgentGrid) myAgent;
+        agent.debug("BHGrid: ENTORNO -> getEnergyLeft() antes de mover " + direction);
         ((AgentGrid) myAgent).energy = grid.getEnergyLeft();
+        agent.debug("BHGrid: ENTORNO <- getEnergyLeft(): energia=" + agent.energy);
+        agent.debug("BHGrid: ENTORNO -> move(" + direction + "); desde=" + position);
         grid.move(direction);
+        agent.debug("BHGrid: ENTORNO <- move(" + direction + "): estado=" + grid.runStatus);
         last_move = direction;
     }
 
@@ -263,6 +280,8 @@ public class BHGrid extends Behaviour {
 
     @Override
     public int onEnd() {
+        ((AgentGrid) myAgent).debug("BHGrid.onEnd(): posicion=" + position + "; objetivo="
+                + objetivo + "; coinciden=" + position.equals(objetivo) + "; estado=" + grid.runStatus);
         if (grid.runStatus == RunStatus.SUCCEEDED) {
             ((AgentGrid) myAgent).printMessage("RETO COMPLETADO");
             exitCode = 1;

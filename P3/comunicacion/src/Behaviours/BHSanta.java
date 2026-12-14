@@ -41,6 +41,7 @@ public class BHSanta extends Behaviour {
     public void action() {
         santa = (AgentSanta) myAgent;
         environment = (EnviromentChristmasRescue) santa.environment;
+        santa.debug("BHSanta: estado=" + state + "; estado de la run=" + environment.runStatus);
         
 
         switch (state) {
@@ -62,14 +63,14 @@ public class BHSanta extends Behaviour {
         message.setConversationId(AgentSearcher.CONVERSATION_ID_SANTA);
         message.setContent(wrapSantaMessage("Quiero un buscador"));
 
-        santa.send(message);
+        santa.sendWithDebug(message);
         
 
         state = State.WAIT_FOR_PROPOSAL;
     }
     
     private void waitForProposal(){
-        proposal = santa.blockingReceive();
+        proposal = santa.receiveWithDebug("PROPOSE del buscador para participar en la misión");
         
         boolean contentOk = false;
         
@@ -91,7 +92,9 @@ public class BHSanta extends Behaviour {
     
     private void validateCandidate(){
         this.santa.printMessage("Buscador encontrado. Viendo si es bueno...");
+        santa.debug("ENTORNO -> searcherValidation(): validar al candidato.");
         this.environment.searcherValidation();
+        santa.debug("ENTORNO <- searcherValidation(): estado=" + environment.runStatus);
         
             
         if(this.environment.runStatus == RunStatus.ACTIVE){
@@ -110,14 +113,14 @@ public class BHSanta extends Behaviour {
         reply.setPerformative(ACLMessage.ACCEPT_PROPOSAL);
         reply.setContent(wrapSantaMessage("Empieza a buscar"));
         
-        santa.send(reply);
+        santa.sendWithDebug(reply);
         
         
         state = State.WAIT_FOR_COMPLETION;
     }
     
     private void waitForCompletion(){
-        completionMessage = santa.blockingReceive();
+        completionMessage = santa.receiveWithDebug("INFORM del buscador anunciando su llegada a la cabaña");
         
         boolean contentOk = false;
         
@@ -140,7 +143,9 @@ public class BHSanta extends Behaviour {
     private void verifyDelivery(){
         this.santa.printMessage("Buscador ha terminado. Verificando si ha acabado con la API...");
         
+        santa.debug("ENTORNO -> deliverValidation(): comprobar la entrega oficial.");
         this.environment.deliverValidation();
+        santa.debug("ENTORNO <- deliverValidation(): estado=" + environment.runStatus);
         
             
         if(this.environment.runStatus == RunStatus.SUCCEEDED){
@@ -149,7 +154,7 @@ public class BHSanta extends Behaviour {
             reply.setPerformative(ACLMessage.INFORM);
             reply.setContent(wrapSantaMessage("HoHoHo!"));
             
-            santa.send(reply);
+            santa.sendWithDebug(reply);
             
             state = State.FINISHED;
         }
@@ -180,7 +185,9 @@ public class BHSanta extends Behaviour {
 
     private void closeRun(String message){
         try{
+            santa.debug("ENTORNO -> closeRun(): " + message);
             environment.closeRun();
+            santa.debug("ENTORNO <- closeRun(): estado=" + environment.runStatus);
         }
         catch (Exception e){
             santa.printMessage("[ERROR]: Error al cerrar la run (" + message + ")");

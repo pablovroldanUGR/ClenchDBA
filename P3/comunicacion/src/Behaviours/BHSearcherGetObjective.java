@@ -18,6 +18,7 @@ public class BHSearcherGetObjective extends OneShotBehaviour {
         try {
             searcher = (AgentSearcher) myAgent;
             this.environment = (EnviromentChristmasRescue) searcher.environment;
+            searcher.debug("BHSearcherGetObjective: pedir objetivo; anterior=" + searcher.currentObjective);
             getObjective();
         } catch (Exception e) {
             searcher.printMessage("Error en el comportamiento: " + e.getMessage());
@@ -32,15 +33,17 @@ public class BHSearcherGetObjective extends OneShotBehaviour {
         message.setConversationId(AgentSearcher.CONVERSATION_ID_RUDOLPH);
         message.setContent(this.searcher.currentObjective.toString());
 
-        searcher.send(message);
+        searcher.sendWithDebug(message);
         
 
-        ACLMessage reply = searcher.blockingReceive();
+        ACLMessage reply = searcher.receiveWithDebug("INFORM_REF de Rudolph con el siguiente objetivo");
         
         
         checkMessage(reply);
         
         this.searcher.searching = !this.searcher.currentObjective.kind.equals("CABIN");
+        searcher.debug("BHSearcherGetObjective: objetivo=" + searcher.currentObjective
+                + "; searching=" + searcher.searching + "; siguiente comportamiento: BHGrid.");
     }
     
     private void checkMessage(ACLMessage reply){

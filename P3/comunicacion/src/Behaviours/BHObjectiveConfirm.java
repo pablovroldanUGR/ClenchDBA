@@ -17,12 +17,18 @@ public class BHObjectiveConfirm extends OneShotBehaviour{
     public void action(){
         searcher = (AgentSearcher) myAgent;
         this.environment = (EnviromentChristmasRescue) searcher.environment;
+        searcher.debug("BHObjectiveConfirm: searching=" + searcher.searching
+                + "; objetivo=" + searcher.currentObjective + "; estado=" + environment.runStatus);
         
         
         if(this.searcher.searching){
             confirmObjective();
             waitConfirmation();
         }
+        else {
+            searcher.debug("BHObjectiveConfirm: destino CABIN; se omite CONFIRM de reno.");
+        }
+        searcher.debug("BHObjectiveConfirm: comportamiento terminado.");
     }
     
     private void confirmObjective(){
@@ -32,12 +38,12 @@ public class BHObjectiveConfirm extends OneShotBehaviour{
         msg.setConversationId(AgentSearcher.CONVERSATION_ID_RUDOLPH);
         msg.setContent("supuestamente he llegado, mira aveh");
 
-        searcher.send(msg);
+        searcher.sendWithDebug(msg);
         
     }
     
     private void waitConfirmation(){
-        ACLMessage reply = searcher.blockingReceive();
+        ACLMessage reply = searcher.receiveWithDebug("INFORM_REF de Rudolph confirmando el reno");
         
         
         if (!reply.getConversationId().equals(AgentSearcher.CONVERSATION_ID_RUDOLPH) || reply.getPerformative() != ACLMessage.INFORM_REF) {

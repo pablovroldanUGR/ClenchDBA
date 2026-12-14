@@ -15,10 +15,17 @@ public class BHSearcherFinal extends OneShotBehaviour{
     public void action() {
         searcher = (AgentSearcher) myAgent;
         environment = (EnviromentChristmasRescue) searcher.environment;
+        searcher.debug("BHSearcherFinal: comienza la entrega; searching=" + searcher.searching
+                + "; objetivo=" + searcher.currentObjective + "; estado=" + environment.runStatus);
+        if (!"CABIN".equals(searcher.currentObjective.kind)) {
+            searcher.debug("AVISO: se ha entrado en BHSearcherFinal con un objetivo que no es CABIN."
+                    + " Revisar el orden de los comportamientos en AgentSearcher.");
+        }
         
         
         send_deliver();
         get_confirm();
+        searcher.debug("BHSearcherFinal: terminado; estado=" + environment.runStatus);
     }
     
     private void send_deliver(){
@@ -31,12 +38,12 @@ public class BHSearcherFinal extends OneShotBehaviour{
         msg.setConversationId(searcher.CONVERSATION_ID_SANTA);
         msg.setContent(translated);
         
-        searcher.send(msg);
+        searcher.sendWithDebug(msg);
         
     }
     
     private void get_confirm(){
-        ACLMessage santaConfirm = searcher.blockingReceive();
+        ACLMessage santaConfirm = searcher.receiveWithDebug("INFORM de Santa con el resultado de la entrega");
         
         boolean contentOk = false;
         String content = "";
