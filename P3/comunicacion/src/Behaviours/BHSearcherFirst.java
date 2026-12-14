@@ -16,7 +16,6 @@ public class BHSearcherFirst extends OneShotBehaviour{
     public void action() {
         searcher = (AgentSearcher) myAgent;
         environment = (EnviromentChristmasRescue) searcher.environment;
-        searcher.debug("BHSearcherFirst: comienza la conversación con Santa.");
         
 
         if (!wait_CFP()) {
@@ -29,15 +28,12 @@ public class BHSearcherFirst extends OneShotBehaviour{
             return;
         }
 
-        searcher.debug("ENTORNO -> getEnergyLeft(): leer energía inicial.");
         searcher.energy = ((EnviromentChristmasRescue) searcher.environment).getEnergyLeft();
-        searcher.debug("ENTORNO <- getEnergyLeft(): energia=" + searcher.energy);
         searcher.searching = true;
-        searcher.debug("BHSearcherFirst: terminado; siguiente comportamiento: pedir objetivo a Rudolph.");
     }
     
     private boolean wait_CFP(){
-        santaCFP = searcher.receiveWithDebug("CFP de Santa ofreciendo la misión");
+        santaCFP = searcher.blockingReceive();
         
         boolean contentOk = false;
         
@@ -74,12 +70,12 @@ public class BHSearcherFirst extends OneShotBehaviour{
         proposal.setContent(translated);
         proposal.setConversationId(AgentSearcher.CONVERSATION_ID_SANTA);
         
-        searcher.sendWithDebug(proposal);
+        searcher.send(proposal);
         
     }
     
     private boolean wait_ok(){
-        ACLMessage msg = searcher.receiveWithDebug("ACCEPT_PROPOSAL de Santa autorizando la búsqueda");
+        ACLMessage msg = searcher.blockingReceive();
         
         
         boolean contentOk = false;

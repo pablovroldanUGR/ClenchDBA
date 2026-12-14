@@ -45,24 +45,10 @@ public class Main {
     }
     
     public static void printGUI(String text){
-        // [TEMP-LOG-LOCATION] Quitar este prefijo cuando el usuario lo solicite.
-        StackTraceElement[] stack = Thread.currentThread().getStackTrace();
-        StackTraceElement caller = null;
-        for (StackTraceElement frame : stack) {
-            if (!frame.getClassName().equals(Thread.class.getName())
-                    && !(frame.getClassName().equals(Main.class.getName())
-                    && frame.getMethodName().equals("printGUI"))) {
-                caller = frame;
-                break;
-            }
-        }
-        String location = caller == null ? "[ubicación desconocida] "
-                : "[" + caller.getFileName() + ":" + caller.getLineNumber() + "] ";
-        String message = location + text;
         if(gui != null){
-            gui.printText(message);
+            gui.printText(text);
         } else {
-            System.out.println(message);
+            System.out.println(text);
         }
     }
 

@@ -1,6 +1,5 @@
 package Behaviours;
 import Agents.AgentSearcher;
-import Agents.BasicAgent;
 import entorno.Main;
 import jade.core.AID;
 import jade.core.behaviours.CyclicBehaviour;
@@ -20,8 +19,7 @@ public class BHElf extends CyclicBehaviour {
     @Override
     public void action(){
         
-        BasicAgent elf = (BasicAgent) myAgent;
-        ACLMessage request = elf.receiveWithDebug("REQUEST del buscador para traducir un mensaje");
+        ACLMessage request = myAgent.blockingReceive();
         
         ACLMessage reply = request.createReply();
         AID searcher = new AID(Main.SEARCHER_ID, AID.ISLOCALNAME);
@@ -38,7 +36,7 @@ public class BHElf extends CyclicBehaviour {
             reply.setContent("Mensaje no válido del buscador");
         }
         
-        elf.sendWithDebug(reply);
+        myAgent.send(reply);
         
     }
     

@@ -21,55 +21,45 @@ public class BHRudolph extends CyclicBehaviour {
     public void action() {
         rudolph = (AgentRudolph) myAgent;
         environment = (EnviromentChristmasRescue) rudolph.environment;
-        rudolph.debug("BHRudolph: comienza el ciclo de petición y confirmación de objetivo.");
         
         checkObjective();
         confirmObjective();
     }
     
     private void checkObjective(){
-        ACLMessage request = rudolph.receiveWithDebug("QUERY_REF del buscador pidiendo un objetivo");
+        ACLMessage request = rudolph.blockingReceive();
         
         
         checkMessage(request);
         
         
         if(this.currentObjective.kind.equals("FIRST")){
-            rudolph.debug("ENTORNO -> getFirstObjective(): activar el primer reno.");
             environment.getFirstObjective();
-            rudolph.debug("ENTORNO <- getFirstObjective(): estado=" + environment.runStatus);
         }
         
-        rudolph.debug("ENTORNO -> getCurrentObjective(): consultar el objetivo activo.");
         this.currentObjective = environment.getCurrentObjective();
-        rudolph.debug("ENTORNO <- getCurrentObjective(): " + currentObjective
-                + "; estado=" + environment.runStatus);
         
         ACLMessage reply = request.createReply();
         reply.setPerformative(ACLMessage.INFORM_REF);
         reply.setContent(this.currentObjective.toString());
         
-        rudolph.sendWithDebug(reply);
+        rudolph.send(reply);
         
     }
     
     private void confirmObjective(){
-        ACLMessage request = rudolph.receiveWithDebug("QUERY_REF del buscador confirmando su llegada al reno");
+        ACLMessage request = rudolph.blockingReceive();
         
         
         checkMessage(request, CONFIRM_REQUEST);
         
-        rudolph.debug("ENTORNO -> confirmRescue(" + currentObjective.id + "): kind="
-                + currentObjective.kind + "; posicion del objetivo=" + currentObjective.pos);
         RunStatus successfull = environment.confirmRescue(this.currentObjective.id);
-        rudolph.debug("ENTORNO <- confirmRescue(" + currentObjective.id + "): estado=" + successfull);
         
         if (successfull == RunStatus.ACTIVE){
             ACLMessage reply = request.createReply();
             reply.setPerformative(ACLMessage.INFORM_REF);
             // El buscador espera esta respuesta antes de pedir el siguiente objetivo.
-            rudolph.sendWithDebug(reply);
-            rudolph.debug("BHRudolph: confirmación enviada; termina el ciclo actual.");
+            rudolph.send(reply);
         }
         else{
             rudolph.printMessage("Tipo de mensaje de buscador incorrecto. (confirmObjective, BHRudolph)");
@@ -89,7 +79,6 @@ public class BHRudolph extends CyclicBehaviour {
             String content = msg.getContent();
             
             currentObjective.fromString(content);
-            rudolph.debug("Petición de objetivo interpretada: " + currentObjective);
         }
         else{
             rudolph.printMessage("Tipo de mensaje de buscador incorrecto. (checkMessage, BHRudolph)");

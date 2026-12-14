@@ -36,8 +36,6 @@ public class AgentSearcher extends AgentGrid {
         
         this.environment = Environment.getInstance("Rescue");
         this.currentObjective = new ChristmasObjective();
-        debug("setup: entorno de rescate asignado; runId=" + environment.getRunId()
-                + "; estado=" + environment.runStatus);
                 
         SequentialBehaviour seq = new SequentialBehaviour(this) {
             @Override
@@ -53,16 +51,11 @@ public class AgentSearcher extends AgentGrid {
                 if (!super.checkTermination(currentDone, currentResult)) {
                     return false;
                 }
-                debug("Ciclo de búsqueda terminado: searching=" + searching
-                        + "; objetivo=" + currentObjective + "; estado=" + environment.runStatus);
                 if (searching && environment.runStatus == RunStatus.ACTIVE) {
                     // Repetimos aquí, antes de que la secuencia principal avance a la entrega.
                     reset();
-                    debug("Ciclo de búsqueda reiniciado: siguiente paso, pedir otro objetivo a Rudolph.");
                     return false;
                 }
-                debug("Ciclo de búsqueda finalizado; estado=" + environment.runStatus
-                        + "; objetivo=" + currentObjective);
                 return true;
             }
         };
@@ -97,7 +90,6 @@ public class AgentSearcher extends AgentGrid {
         seq.addSubBehaviour(finalBehaviour);
         
         addBehaviour(seq);
-        debug("Secuencia preparada: inicio -> ciclo (objetivo, movimiento, confirmación) -> entrega a Santa.");
         
     }
     
@@ -109,9 +101,9 @@ public class AgentSearcher extends AgentGrid {
         msg.setConversationId(AgentSearcher.CONVERSATION_ID_ELF);
         msg.setContent(content);
         
-        sendWithDebug(msg);
+        send(msg);
         
-        ACLMessage reply = receiveWithDebug("INFORM del elfo con la traducción");
+        ACLMessage reply = blockingReceive();
         
         
         if(reply.getConversationId().equals(AgentSearcher.CONVERSATION_ID_ELF) && reply.getPerformative() == ACLMessage.INFORM){
