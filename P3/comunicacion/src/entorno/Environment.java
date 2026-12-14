@@ -5,7 +5,6 @@ import common.RunStatus;
 import api.ConexAPI;
 import api.ResponseLAB;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -32,6 +31,7 @@ public abstract class Environment {
 
     public static Environment getInstance(String name) {
         if (instance == null) {
+            
             if (name.equalsIgnoreCase("Thermo")) {
                 instance = new EnvironmentThermo();
             } else if (name.equalsIgnoreCase("Grid")) {
@@ -50,9 +50,11 @@ public abstract class Environment {
 
     public void setChallenge(int challengeID) {
         this.challengeID = challengeID;
+        
     }
 
     public void startChallenge() {
+        
         if (this.challengeID != -1) {
             ResponseLAB responseInfo = api.startChallenge(this.challengeID);
             if(responseInfo != null && responseInfo.runId != -1){
@@ -70,6 +72,7 @@ public abstract class Environment {
     }
 
     public RunStatus checkStatus() throws IOException, InterruptedException {
+        
         if (this.runID == -1) {
             throw new IllegalStateException("No hay una run iniciada.");
         }
@@ -85,6 +88,7 @@ public abstract class Environment {
         }
 
         this.runStatus = runInfo.runStatus;
+        
         
         if(this.runStatus == RunStatus.SUCCEEDED){
             Main.printGUI("[RUN][COMPLETED] Reto " + this.challengeID + " completado.");
@@ -102,6 +106,7 @@ public abstract class Environment {
     }
 
     public RunStatus closeRun() throws IOException, InterruptedException {
+        
         if (this.runID == -1) {
             Main.printGUI("[RUN][ERROR] No hay una run iniciada.");
             throw new IllegalStateException("No hay una run iniciada.");

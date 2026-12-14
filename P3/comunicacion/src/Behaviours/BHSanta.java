@@ -25,7 +25,6 @@ public class BHSanta extends Behaviour {
     private static final String FROM_SANTA_END = " Nähdään pian"; // Fin santa-buscador
     private static final String TO_SANTA_START = "Rakas Joulupukki "; //Inicio buscador-santa
     private static final String TO_SANTA_END = " Kiitos"; // Fin buscador-santa
-    private static final String CONVERSATION_ID = "rescue";
 
     private EnviromentChristmasRescue environment;
     private AgentSanta santa;
@@ -40,28 +39,19 @@ public class BHSanta extends Behaviour {
 
     @Override
     public void action() {
-        try {
-            santa = (AgentSanta) myAgent;
-            environment = santa.getEnvironment();
+        santa = (AgentSanta) myAgent;
+        environment = (EnviromentChristmasRescue) santa.environment;
+        
 
-            if (environment == null) {
-                santa.printMessage("El entorno no esta inicializado");
-                santa.doDelete();
+        switch (state) {
+            case ANNOUNCE_MISSION -> announceMission();
+            case WAIT_FOR_PROPOSAL -> waitForProposal();
+            case VALIDATE_CANDIDATE -> validateCandidate();
+            case START_MISSION -> startMission();
+            case WAIT_FOR_COMPLETION -> waitForCompletion();
+            case VERIFY_DELIVERY -> verifyDelivery();
+            case FINISHED -> {
             }
-
-            switch (state) {
-                case ANNOUNCE_MISSION -> announceMission();
-                case WAIT_FOR_PROPOSAL -> waitForProposal();
-                case VALIDATE_CANDIDATE -> validateCandidate();
-                case START_MISSION -> startMission();
-                case WAIT_FOR_COMPLETION -> waitForCompletion();
-                case VERIFY_DELIVERY -> verifyDelivery();
-                case FINISHED -> {
-                }
-            }
-        } catch (Exception e) {
-            santa.printMessage("Error en el comportamiento: " + e.getMessage());
-            santa.doDelete();
         }
     }
 
@@ -69,19 +59,21 @@ public class BHSanta extends Behaviour {
         ACLMessage message = new ACLMessage(ACLMessage.CFP);
 
         message.addReceiver(searcher);
-        message.setConversationId(CONVERSATION_ID);
+        message.setConversationId(AgentSearcher.CONVERSATION_ID_SANTA);
         message.setContent(wrapSantaMessage("Quiero un buscador"));
 
         santa.send(message);
+        
 
         state = State.WAIT_FOR_PROPOSAL;
     }
     
     private void waitForProposal(){
         proposal = santa.blockingReceive();
+        
         boolean contentOk = false;
         
-        if(proposal.getConversationId().equals(this.CONVERSATION_ID) && proposal.getPerformative() == ACLMessage.PROPOSE){
+        if(proposal.getConversationId().equals(AgentSearcher.CONVERSATION_ID_SANTA) && proposal.getPerformative() == ACLMessage.PROPOSE){
             String content = proposal.getContent();
             
             content = extractBody(content);
@@ -93,15 +85,17 @@ public class BHSanta extends Behaviour {
         }
         if(!contentOk){
             santa.printMessage("Error en el protocolo de conversacion.");
-            santa.doDelete();
+            closeRun("cerrada por performativa de proposal buscador->santa incorrecta");
         }
     }
     
     private void validateCandidate(){
         this.santa.printMessage("Buscador encontrado. Viendo si es bueno...");
         this.environment.searcherValidation();
+        
             
         if(this.environment.runStatus == RunStatus.ACTIVE){
+            this.santa.printMessage("El buscador ha sido bueno");
             state = State.START_MISSION;
         }
         else {
@@ -118,14 +112,16 @@ public class BHSanta extends Behaviour {
         
         santa.send(reply);
         
+        
         state = State.WAIT_FOR_COMPLETION;
     }
     
     private void waitForCompletion(){
         completionMessage = santa.blockingReceive();
+        
         boolean contentOk = false;
         
-        if(completionMessage.getConversationId().equals(this.CONVERSATION_ID) && completionMessage.getPerformative() == ACLMessage.INFORM){
+        if(completionMessage.getConversationId().equals(AgentSearcher.CONVERSATION_ID_SANTA) && completionMessage.getPerformative() == ACLMessage.INFORM){
             String content = completionMessage.getContent();
             
             content = extractBody(content);
@@ -137,7 +133,7 @@ public class BHSanta extends Behaviour {
         }
         if(!contentOk){
             santa.printMessage("Error en el protocolo de conversacion.");
-            santa.doDelete();
+            closeRun("cerrada por performativa de mensaje finalizar challenge buscador->santa incorrecta");
         }
     }
     
@@ -145,6 +141,7 @@ public class BHSanta extends Behaviour {
         this.santa.printMessage("Buscador ha terminado. Verificando si ha acabado con la API...");
         
         this.environment.deliverValidation();
+        
             
         if(this.environment.runStatus == RunStatus.SUCCEEDED){
             
@@ -158,7 +155,7 @@ public class BHSanta extends Behaviour {
         }
         else {
             this.santa.printMessage("El buscador no ha llegado a la cabaña.");
-            santa.doDelete();
+            closeRun("cerrada porque buscador dice estar en cabaña pero no está");
         }
     }
     
@@ -181,6 +178,16 @@ public class BHSanta extends Behaviour {
         return out;
     }
 
+    private void closeRun(String message){
+        try{
+            environment.closeRun();
+        }
+        catch (Exception e){
+            santa.printMessage("[ERROR]: Error al cerrar la run (" + message + ")");
+            santa.doDelete();
+        }
+    }
+    
     @Override
     public boolean done() {
         return environment.runStatus != RunStatus.ACTIVE;

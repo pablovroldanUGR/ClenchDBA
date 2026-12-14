@@ -1,18 +1,9 @@
 package entorno;
 
 import api.ResponseLAB;
-import common.Pair;
 import common.CellType;
-import common.Direction;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import api.AgentResponse;
+import common.Pair;
 import common.ChristmasObjective;
-import static common.Direction.EAST;
-import static common.Direction.NORTH;
-import static common.Direction.SOUTH;
-import static common.Direction.WEST;
 import common.RunStatus;
 
 public class EnviromentChristmasRescue extends EnvironmentGrid {
@@ -55,6 +46,7 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     // ---------------------------------------------
     // ACTIONS 
     public void getFirstObjective() {
+        
         if (this.runID != -1) {
 
             ResponseLAB response = api.executeAction(runID, super.agents.get(ROL_RUDOLPH).agentID, ACTION_NEXT_OBJECTIVE, "FIRST");
@@ -66,20 +58,31 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
         }
     }
 
-    public void confirmRescue(int objectiveId) {
+    public RunStatus confirmRescue(int objectiveId) {
+        
         if (this.runID != -1) {
             ResponseLAB response = api.executeAction(runID, super.agents.get(ROL_RUDOLPH).agentID, ACTION_NEXT_OBJECTIVE, "CONFIRM", objectiveId);
             if (response != null) {
                 this.runStatus = response.runStatus;
+                
+                if(this.runStatus != RunStatus.ACTIVE){
+                    try{
+                        closeRun();
+                    }
+                    catch (Exception e){
+                        Main.printGUI("[CHRISTMAS RESCUE][ERROR] " + e.getMessage());
+                    }
+                }
             }
         } else {
             Main.printGUI(this.envName + "[ERROR] No se pudo confirmar el rescate del reno: no hay una run iniciada.");
         }
+        
+        return this.runStatus;
     }
 
     // SENSOR
     public ChristmasObjective getCurrentObjective() {
-
         if (this.runID != -1) {
 
             ResponseLAB response = api.getSensor(runID, SENSOR_GET_OBJECTIVE, super.agents.get(ROL_RUDOLPH).agentID);
@@ -92,8 +95,11 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
                 int id = Integer.parseInt(response.value.get("id"));
 
                 this.current_target = new ChristmasObjective(kind, objectivePos, id);
+                this.current_target_pos = this.current_target.pos;
+                
+                this.setCell(objectivePos.getFirst(), objectivePos.getSecond(), CellType.GOAL);
             } else {
-                System.out.println(this.envName + "[ERROR] Algo salio mal buscando el objetivo (RUDOLPH). Response = null ");
+                Main.printGUI(this.envName + "[ERROR] Algo salio mal buscando el objetivo (RUDOLPH). Response = null ");
             }
         } else {
             Main.printGUI(this.envName + "[ERROR] No se puede leer el objetivo: no hay una run iniciada.");
@@ -127,6 +133,7 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     // ---------------------------------------------
     
     public void searcherValidation(){
+        
         if (this.runID != -1) {
             ResponseLAB response = api.executeAction(runID, ACTION_VALIDATE, super.agents.get(ROL_SANTA).agentID);
             if (response != null) {
@@ -147,6 +154,7 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     }
 
     public void deliverValidation() {
+        
         if (this.runID != -1) {
             ResponseLAB response = api.executeAction(runID, ACTION_DELIVER, super.agents.get(ROL_SANTA).agentID);
             if (response != null) {
@@ -176,6 +184,7 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     @Override
     protected void getActionsAndSensors() {
         super.getActionsAndSensors();
+        
         for (String key : super.agents.keySet()) {
             if (key.equals(ROL_RUDOLPH)) {
                 for (String code : super.agents.get(key).actionCodes) {
@@ -203,5 +212,6 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
                 }
             }
         }
+        
     }
 }

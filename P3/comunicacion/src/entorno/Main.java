@@ -45,11 +45,27 @@ public class Main {
     }
     
     public static void printGUI(String text){
+        // [TEMP-LOG-LOCATION] Quitar este prefijo cuando el usuario lo solicite.
+        StackTraceElement[] stack = Thread.currentThread().getStackTrace();
+        StackTraceElement caller = null;
+        for (StackTraceElement frame : stack) {
+            if (!frame.getClassName().equals(Thread.class.getName())
+                    && !(frame.getClassName().equals(Main.class.getName())
+                    && frame.getMethodName().equals("printGUI"))) {
+                caller = frame;
+                break;
+            }
+        }
+        String location = caller == null ? "[ubicación desconocida] "
+                : "[" + caller.getFileName() + ":" + caller.getLineNumber() + "] ";
+        String message = location + text;
         if(gui != null){
-            gui.printText(text);
+            gui.printText(message);
+        } else {
+            System.out.println(message);
         }
     }
-    
+
     public static void startChallenge(int challengeID){
         if (getRunStatus() == RunStatus.ACTIVE) {
             Main.printGUI("[MAIN][WARN] Ya hay una run activa; no se inició otra.");
@@ -112,7 +128,21 @@ public class Main {
                 if (!runStarted || checkRunStatus() != RunStatus.ACTIVE) {
                     throw new IllegalStateException("No se pudo confirmar una run activa.");
                 }
+                                
+                String names [] = {SEARCHER_ID, SANTA_ID, ELF_ID, RUDOLPH_ID};
+                
+                // Limpiar agentes antiguos que queden en el contenedor
+                for (String n: names) {
+                    try{
+                        if(agentContainer.getAgent(n + "@dba_server") != null)
+                            agentContainer.getAgent(n + "@dba_server").kill();
+                    }
+                    catch (Exception e){
+                        printGUI("El agente " + n + " ya estaba eliminado");
+                    }
+                }
 
+                // Iniciar los agentes
                 AgentController santaAgent = agentContainer.createNewAgent
                 (SANTA_ID, AgentSanta.class.getName(), new Object[]{});
                 
@@ -124,15 +154,16 @@ public class Main {
                 
                 AgentController rudolphAgent = agentContainer.createNewAgent
                 (RUDOLPH_ID, AgentRudolph.class.getName(), new Object[]{});
+
                 
-                santaAgent.start();                
+                santaAgent.start();
                 searcherAgent.start();
                 elfAgent.start();
                 rudolphAgent.start();
             }
         } 
         catch (Exception e){
-            Main.printGUI("[MAIN][ERROR] No se pudo iniciar el agente: " + e.getMessage());
+            Main.printGUI("[MAIN][ERROR] No se pudieron iniciar los agentes: " + e.getMessage());
             if (runStarted && environment.getStatus() == RunStatus.ACTIVE) {
                 // Si falla el arranque del agente, no dejamos su partida abierta.
                 closeRun();
@@ -153,7 +184,6 @@ public class Main {
         if (map == null || agentPos == null || gui == null) {
             return;
         }
-        
         
         //CALCULAMOS VENTANA VISIBLE DE LA GUI
         int firstVisibleRow = agentPos.getFirst()- MAP_ROWS / 2;

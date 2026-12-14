@@ -1,41 +1,18 @@
 package Agents;
 
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-import Agents.BasicAgent;
-import entorno.EnviromentChristmasRescue;
-import entorno.Environment;
-import entorno.Main;
 import Behaviours.BHElf;
+import entorno.Environment;
 
-/**
- *
- * @author neocofias1258
- */
 public class AgentElf extends BasicAgent {
-    
-    
-    private EnviromentChristmasRescue enviroment;
-
-    
-    
-    protected void setup() {
-        addBehaviour(new BHElf());
-    }
-    
-    public EnviromentChristmasRescue getEnvironment(){
-        return this.enviroment;
-    } 
-    
-    public void printMessage(String msg) {
-        Main.printGUI(msg);
-    }
-    
     @Override
-    protected void takeDown(){
-        Main.printGUI("Agente elfo finalizado.");
+    protected void setup() {
+        this.name = "[ELF] ";
+        
+        
+        this.environment = Environment.getInstance("Rescue");
+
+        printMessage(" Agente iniciado.");
+        addBehaviour(new BHElf());
+        
     }
 }

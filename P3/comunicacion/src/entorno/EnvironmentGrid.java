@@ -5,7 +5,6 @@ import api.ResponseLAB;
 import common.Pair;
 import common.CellType;
 import common.Direction;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -28,7 +27,7 @@ public class EnvironmentGrid extends Environment {
 
     // Estado del entorno
     protected Pair<Integer, Integer> position;
-    private Pair<Integer, Integer> current_target_pos;
+    protected Pair<Integer, Integer> current_target_pos;
     protected int energy_left;
 
     // Representación del entorno
@@ -71,6 +70,7 @@ public class EnvironmentGrid extends Environment {
     }
 
     public Pair<Integer, Integer> getPos() {
+        
         if (this.runID != -1) {
 
             ResponseLAB response = api.getSensor(this.runID, this.SENSOR_POSITION, super.agents.get(AGENT_ROLE_CODE).agentID);
@@ -92,6 +92,7 @@ public class EnvironmentGrid extends Environment {
     }
 
     public Map<Direction, CellType> getBumpers() {
+        
         Map<Direction, CellType> bumpers = new HashMap<>();
         
         if (this.runID != -1) {
@@ -178,6 +179,7 @@ public class EnvironmentGrid extends Environment {
     }
 
     public int getEnergyLeft() {
+        
         if (this.runID != -1) {
 
             ResponseLAB response = api.getSensor(this.runID, this.SENSOR_ENERGY, super.agents.get(AGENT_ROLE_CODE).agentID);
@@ -190,7 +192,7 @@ public class EnvironmentGrid extends Environment {
                     this.energy_left = Integer.parseInt(response.value.get("remaining"));
                 }
             } else {
-                System.out.println("Algo salio mal. Response = null (Grid.getEnergyLeft)");
+                Main.printGUI("Algo salio mal. Response = null (Grid.getEnergyLeft)");
             }
         } else {
             Main.printGUI(this.envName + "[ERROR] No se puede leer la energía: no hay una run iniciada.");
@@ -200,6 +202,7 @@ public class EnvironmentGrid extends Environment {
     }
 
     public void move(Direction dir) {
+        
 
         if (this.runID != -1) {
             String action = "";

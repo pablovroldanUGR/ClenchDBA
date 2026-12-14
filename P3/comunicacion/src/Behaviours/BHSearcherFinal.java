@@ -1,18 +1,22 @@
 package Behaviours;
 import Agents.AgentSearcher;
+import entorno.EnviromentChristmasRescue;
 import jade.core.behaviours.OneShotBehaviour;
 import jade.lang.acl.ACLMessage;
 
 
 public class BHSearcherFinal extends OneShotBehaviour{
     private AgentSearcher searcher;
+    private EnviromentChristmasRescue environment;
     
     private ACLMessage msg;
     
     @Override
     public void action() {
-        
         searcher = (AgentSearcher) myAgent;
+        environment = (EnviromentChristmasRescue) searcher.environment;
+        
+        
         send_deliver();
         get_confirm();
     }
@@ -28,14 +32,16 @@ public class BHSearcherFinal extends OneShotBehaviour{
         msg.setContent(translated);
         
         searcher.send(msg);
+        
     }
     
     private void get_confirm(){
         ACLMessage santaConfirm = searcher.blockingReceive();
+        
         boolean contentOk = false;
         String content = "";
         
-        if(santaConfirm.getConversationId().equals(searcher.CONVERSATION_ID_SANTA)
+        if(santaConfirm.getConversationId().equals(AgentSearcher.CONVERSATION_ID_SANTA)
                 && santaConfirm.getPerformative() == ACLMessage.INFORM){
             content = searcher.translateElf(santaConfirm.getContent());
             
@@ -48,7 +54,13 @@ public class BHSearcherFinal extends OneShotBehaviour{
         
         if(!contentOk){
             searcher.printMessage("Error en el protocolo de conversacion buscador-santa.");
-            searcher.doDelete();
+            try{
+                environment.closeRun();
+            }
+            catch (Exception e){
+                searcher.printMessage("[ERROR]: Error al cerrar la run (cerrada por mensaje \"HoHoHo!\" santa->buscador incorrecto)");
+                searcher.doDelete();
+            }
         }
         else {
             searcher.printMessage("He completado el reto. Santa me ha dicho: " + content);

@@ -5,6 +5,7 @@ import Behaviours.BHSearcherFirst;
 import Behaviours.BHSearcherFinal;
 import Behaviours.BHSearcherGetObjective;
 import Behaviours.BHObjectiveConfirm;
+import common.ChristmasObjective;
 import entorno.Environment;
 import entorno.Main;
 import jade.core.AID;
@@ -24,13 +25,16 @@ public class AgentSearcher extends AgentGrid {
     public static final String SEARCHER_START = "Bro ";
     public static final String SEARCHER_END = " En Plan";
     
-    public boolean searching = false;
-    public boolean needConfirm = false;
+    public boolean searching = true;
+    public ChristmasObjective currentObjective;    
+    
     
     @Override
     protected void setup() {
         this.name = "[SEARCHER] ";
+        
         this.environment = Environment.getInstance("Rescue");
+        this.currentObjective = new ChristmasObjective();
                 
         SequentialBehaviour seq = new SequentialBehaviour();
         SequentialBehaviour misionLoop = new SequentialBehaviour(this) {
@@ -74,6 +78,7 @@ public class AgentSearcher extends AgentGrid {
         seq.addSubBehaviour(finalBehaviour);
         
         addBehaviour(seq);
+        
     }
     
     public String translateElf(String content){
@@ -85,7 +90,9 @@ public class AgentSearcher extends AgentGrid {
         msg.setContent(content);
         
         send(msg);
+        
         ACLMessage reply = blockingReceive();
+        
         
         if(reply.getConversationId().equals(AgentSearcher.CONVERSATION_ID_ELF) && reply.getPerformative() == ACLMessage.INFORM){
             out =  reply.getContent();

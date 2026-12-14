@@ -2,14 +2,17 @@ package Agents;
 
 import Behaviours.BHRudolph;
 import entorno.Environment;
-import entorno.EnviromentChristmasRescue;
-import entorno.Main;
 
 public class AgentRudolph extends BasicAgent {
-        
+    @Override
     protected void setup() {
         this.name = "[RESCATE][RUDOLPH]";
-        this.environment = (EnviromentChristmasRescue) Environment.getInstance("Rescue");
+        
+        
+        this.environment = Environment.getInstance("Rescue");
+
+        printMessage(" Agente iniciado.");
         addBehaviour(new BHRudolph());
+        
     }
 }

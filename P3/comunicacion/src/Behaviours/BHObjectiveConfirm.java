@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Behaviours;
 
 import Agents.AgentSearcher;
@@ -19,14 +15,13 @@ public class BHObjectiveConfirm extends OneShotBehaviour{
     
     @Override
     public void action(){
-        try {
-            searcher = (AgentSearcher) myAgent;
-            this.environment = (EnviromentChristmasRescue) searcher.environment;
+        searcher = (AgentSearcher) myAgent;
+        this.environment = (EnviromentChristmasRescue) searcher.environment;
+        
+        
+        if(this.searcher.searching){
             confirmObjective();
             waitConfirmation();
-        } catch (Exception e) {
-            searcher.printMessage("Error en el comportamiento: " + e.getMessage());
-            searcher.doDelete();
         }
     }
     
@@ -35,27 +30,24 @@ public class BHObjectiveConfirm extends OneShotBehaviour{
         
         msg.addReceiver(searcher.rudolph);
         msg.setConversationId(AgentSearcher.CONVERSATION_ID_RUDOLPH);
-        msg.setContent(searcher.wrapSearcherMessage("supuestamente he llegado, mira aveh"));
+        msg.setContent("supuestamente he llegado, mira aveh");
 
         searcher.send(msg);
+        
     }
     
     private void waitConfirmation(){
         ACLMessage reply = searcher.blockingReceive();
         
-        if (reply.getConversationId().equals(AgentSearcher.CONVERSATION_ID_RUDOLPH) && reply.getPerformative() == ACLMessage.INFORM_REF) {
-            String content = reply.getContent();
-            try {
-                RunStatus runStatusRudolph = RunStatus.valueOf(content);
-
-                if (runStatusRudolph != RunStatus.ACTIVE) {
-                    searcher.printMessage("La run no está activa. Estado recibido: " + runStatusRudolph);
-                    searcher.doDelete();
-                }
-            } catch (IllegalArgumentException | NullPointerException e) {
-                searcher.printMessage("Rudolph devolvió un estado no válido: " + reply.getContent());
+        
+        if (!reply.getConversationId().equals(AgentSearcher.CONVERSATION_ID_RUDOLPH) || reply.getPerformative() != ACLMessage.INFORM_REF) {
+            searcher.printMessage("Respuesta de Rudolph incorrecta. (confirmDeliver, BHSearcherGetObjective)");
+            try{
+                environment.closeRun();
+            }
+            catch (Exception e){
+                searcher.printMessage("[ERROR]: Error al cerrar la run (cerrada por performativa de rudolph->buscador incorrecta)");
                 searcher.doDelete();
-
             }
         }
     }

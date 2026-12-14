@@ -8,15 +8,7 @@ import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 import java.util.ArrayList;
 import common.CellType;
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 
-/**
- *
- * @author pablo
- */
 public class GUI extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GUI.class.getName());
@@ -171,45 +163,46 @@ public class GUI extends javax.swing.JFrame {
             @Override
             protected void paintComponent(java.awt.Graphics g) {
                 super.paintComponent(g);
-                int width = getWidth(), height = getHeight();
+                int width = getWidth();
+                int height = getHeight();
                 g.setColor(UNKNOWN_CELL);
                 g.fillRect(0, 0, width, height);
                 if (width <= 0 || height <= 0) return;
-                // Mantiene las celdas cuadradas aunque GroupLayout asigne
-                // al panel un espacio rectangular al redimensionar la ventana.
+
+                // Dibuja el mapa centrado con celdas cuadradas.
                 double cellSize = Math.min((double) width / Main.MAP_COL,
                         (double) height / Main.MAP_ROWS);
                 double mapWidth = cellSize * Main.MAP_COL;
                 double mapHeight = cellSize * Main.MAP_ROWS;
                 double offsetX = (width - mapWidth) / 2.0;
                 double offsetY = (height - mapHeight) / 2.0;
-                for (int r = 0; r < Main.MAP_ROWS; r++) {
-                    int y = (int) Math.round(offsetY + r * cellSize);
-                    int h = (int) Math.round(offsetY + (r + 1) * cellSize) - y;
-                    for (int c = 0; c < Main.MAP_COL; c++) {
-                        CellType type = mapData[r][c];
+
+                for (int row = 0; row < Main.MAP_ROWS; row++) {
+                    int y = (int) Math.round(offsetY + row * cellSize);
+                    int cellHeight = (int) Math.round(offsetY + (row + 1) * cellSize) - y;
+                    for (int col = 0; col < Main.MAP_COL; col++) {
+                        CellType type = mapData[row][col];
                         if (type != null && type != CellType.UNKNOWN) {
+                            int x = (int) Math.round(offsetX + col * cellSize);
+                            int cellWidth = (int) Math.round(offsetX + (col + 1) * cellSize) - x;
                             g.setColor(getCellColor(type));
-                            int x = (int) Math.round(offsetX + c * cellSize);
-                            int w = (int) Math.round(offsetX + (c + 1) * cellSize) - x;
-                            g.fillRect(x, y, w, h);
+                            g.fillRect(x, y, cellWidth, cellHeight);
                         }
                     }
                 }
 
-                // Cada borde compartido se dibuja una sola vez: 201 líneas
-                // horizontales y 201 verticales para el mapa de 200 x 200.
+                // Dibuja cada límite compartido una sola vez.
                 g.setColor(CELL_BORDER);
                 int left = (int) Math.round(offsetX);
                 int right = (int) Math.round(offsetX + mapWidth);
                 int top = (int) Math.round(offsetY);
                 int bottom = (int) Math.round(offsetY + mapHeight);
-                for (int c = 0; c <= Main.MAP_COL; c++) {
-                    int x = (int) Math.round(offsetX + c * cellSize);
+                for (int col = 0; col <= Main.MAP_COL; col++) {
+                    int x = (int) Math.round(offsetX + col * cellSize);
                     g.drawLine(x, top, x, bottom);
                 }
-                for (int r = 0; r <= Main.MAP_ROWS; r++) {
-                    int y = (int) Math.round(offsetY + r * cellSize);
+                for (int row = 0; row <= Main.MAP_ROWS; row++) {
+                    int y = (int) Math.round(offsetY + row * cellSize);
                     g.drawLine(left, y, right, y);
                 }
             }
@@ -225,7 +218,7 @@ public class GUI extends javax.swing.JFrame {
         terminalText.setRows(5);
         jScrollPane1.setViewportView(terminalText);
 
-        challengeSelector.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19" }));
+        challengeSelector.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22" }));
         challengeSelector.addActionListener(this::challengeSelectorActionPerformed);
 
         startButton.setText("PLAY");
@@ -236,7 +229,16 @@ public class GUI extends javax.swing.JFrame {
 
         mapPanel.setPreferredSize(new java.awt.Dimension(480, 480));
 
-        mapPanel.setLayout(null);
+        javax.swing.GroupLayout mapPanelLayout = new javax.swing.GroupLayout(mapPanel);
+        mapPanel.setLayout(mapPanelLayout);
+        mapPanelLayout.setHorizontalGroup(
+            mapPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 480, Short.MAX_VALUE)
+        );
+        mapPanelLayout.setVerticalGroup(
+            mapPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGap(0, 480, Short.MAX_VALUE)
+        );
 
         infoText.setEditable(false);
         infoText.setColumns(20);
@@ -250,12 +252,12 @@ public class GUI extends javax.swing.JFrame {
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addContainerGap(12, 12)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(mapPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(mapPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(jScrollPane2, 303, 303, 303))
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 303, Short.MAX_VALUE))
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                         .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                             .addComponent(jLabel1)
@@ -263,21 +265,21 @@ public class GUI extends javax.swing.JFrame {
                             .addComponent(challengeSelector, javax.swing.GroupLayout.PREFERRED_SIZE, 51, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGap(14, 14, 14))
                         .addGroup(layout.createSequentialGroup()
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 641, Short.MAX_VALUE)
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 641, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGap(27, 27, 27)
                             .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addComponent(startButton, javax.swing.GroupLayout.DEFAULT_SIZE, 104, Short.MAX_VALUE)
                                 .addComponent(stopButton, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                             .addGap(29, 29, 29))))
-                .addContainerGap(12, 12))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap(12, 12)
+                .addContainerGap(38, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(mapPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 480, Short.MAX_VALUE))
+                    .addComponent(mapPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 480, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                     .addGroup(layout.createSequentialGroup()
                         .addGap(27, 27, 27)
@@ -291,7 +293,7 @@ public class GUI extends javax.swing.JFrame {
                         .addComponent(startButton, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(stopButton, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(12, 12, 12))
+                .addGap(19, 19, 19))
         );
 
         pack();
@@ -309,6 +311,7 @@ public class GUI extends javax.swing.JFrame {
     private void startButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_startButton1ActionPerformed
         RunStatus runStatus = Main.getRunStatus();
         
+        
         if(runStatus != RunStatus.ACTIVE){        
             for (int i = 0; i < Main.MAP_ROWS; i++) java.util.Arrays.fill(mapData[i], CellType.UNKNOWN);
             mapPanel.repaint();
@@ -321,6 +324,7 @@ public class GUI extends javax.swing.JFrame {
 
     private void stopButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_stopButtonActionPerformed
         RunStatus runStatus = Main.getRunStatus();
+        
                 
         if(runStatus == RunStatus.ACTIVE){
             Main.closeRun();

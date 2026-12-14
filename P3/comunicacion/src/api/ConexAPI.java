@@ -31,6 +31,7 @@ public class ConexAPI {
     *. Se valida respuesta con try - catch y comprobando el codigo de respuesta
        -------------------------------------------- */
     public ArrayList<Pair<Integer, String>> getChallenges(){
+        
         HttpClient http = HttpClient.newHttpClient();
 
         HttpRequest discovery = HttpRequest.newBuilder()
@@ -74,6 +75,7 @@ public class ConexAPI {
     }
 
     public ResponseLAB getStatus(int runID){
+        
         HttpClient http = HttpClient.newHttpClient();
 
         HttpRequest statusRequest = HttpRequest.newBuilder()
@@ -104,6 +106,7 @@ public class ConexAPI {
     }
 
     public ResponseLAB startChallenge(int challengeId){
+        
         HttpClient http = HttpClient.newHttpClient();
         String body = "{\"challengeId\":" + challengeId + "}";
 
@@ -143,6 +146,7 @@ public class ConexAPI {
     }
 
     public ResponseLAB getSensor(int runID, String sensorId, int... agentId){
+        
         HttpClient http = HttpClient.newHttpClient();
 
         String urlString = this.api + "/runs/" + String.valueOf(runID);
@@ -183,6 +187,7 @@ public class ConexAPI {
     }
 
     public ResponseLAB executeAction(int runID, String actionCode, int... agentId){
+        
         HttpClient http = HttpClient.newHttpClient();
         
         String urlString = this.api + "/runs/" + String.valueOf(runID);
@@ -223,6 +228,7 @@ public class ConexAPI {
     }
     
     public ResponseLAB executeAction(int runID, int agentId, String actionCode, String kind, int... objectiveID){
+        
         HttpClient http = HttpClient.newHttpClient();
 
         JsonObject body = new JsonObject();
@@ -273,6 +279,7 @@ public class ConexAPI {
 
 
     public ResponseLAB closeChallenge(int runID){
+        
         HttpClient http = HttpClient.newHttpClient();
 
         HttpRequest request = HttpRequest.newBuilder()
@@ -312,6 +319,7 @@ public class ConexAPI {
     * Método que utilizan los agentes para saber su id, acciones posibles...
     */
     public ResponseLAB getAgentInfo(int challengeID){
+        
         HttpClient http = HttpClient.newHttpClient();
 
         HttpRequest request = HttpRequest.newBuilder()

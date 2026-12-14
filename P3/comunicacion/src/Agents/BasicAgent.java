@@ -8,7 +8,7 @@ import jade.core.Agent;
 public abstract class BasicAgent extends Agent{
     public AgentResponse AgentData;
     public Environment environment;
-    public String name;
+    public String name = "[AGENT]";
     
     public void printMessage(String msg) {
         Main.printGUI(name + msg);
@@ -16,6 +16,7 @@ public abstract class BasicAgent extends Agent{
     
     @Override
     protected void takeDown(){
+        
         try{
             Main.printGUI(this.name + " Finalizado. Estado: " + this.environment.runStatus);
         }

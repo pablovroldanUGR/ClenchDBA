@@ -5,6 +5,7 @@ import entorno.Environment;
 import entorno.EnvironmentGrid;
 import common.Pair;
 import Behaviours.BHGrid;
+import Behaviours.BHRudolph;
 
 public class AgentGrid extends BasicAgent{
     public Pair<Integer, Integer> position = new Pair<>();
@@ -12,6 +13,7 @@ public class AgentGrid extends BasicAgent{
     
     @Override
     protected void setup() {
+        
         // El nombre, el entorno y el cierre de la partida los gestiona BasicAgent.
         this.name = "[GRID][AGENTE]: ";
         this.environment = Environment.getInstance("Grid");
@@ -20,6 +22,7 @@ public class AgentGrid extends BasicAgent{
         
         printMessage("Agente Grid Iniciado");
         addBehaviour(new BHGrid());
+        
     }
 
 }

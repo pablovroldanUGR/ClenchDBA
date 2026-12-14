@@ -13,6 +13,7 @@ public class BHThermo extends Behaviour {
     @Override
     public void action() {
         thermo = (EnvironmentThermo) ((AgentTemp) myAgent).environment;
+        
 
             try{
                 thermo.checkStatus(); // Tira excepción

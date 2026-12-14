@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Behaviours;
 import Agents.AgentSearcher;
 import entorno.Main;
@@ -9,10 +5,6 @@ import jade.core.AID;
 import jade.core.behaviours.CyclicBehaviour;
 import jade.lang.acl.ACLMessage;
 
-/**
- *
- * @author yeray
- */
 public class BHElf extends CyclicBehaviour {
         
     private static final String Z_START = "Bro ";
@@ -26,7 +18,9 @@ public class BHElf extends CyclicBehaviour {
     
     @Override
     public void action(){
+        
         ACLMessage request = myAgent.blockingReceive();
+        
         ACLMessage reply = request.createReply();
         AID searcher = new AID(Main.SEARCHER_ID, AID.ISLOCALNAME);
 
@@ -43,6 +37,7 @@ public class BHElf extends CyclicBehaviour {
         }
         
         myAgent.send(reply);
+        
     }
     
     private String translate(String message){
