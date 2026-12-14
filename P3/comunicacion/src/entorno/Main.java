@@ -10,12 +10,13 @@ import jade.core.ProfileImpl;
 import jade.core.Runtime;
 import jade.wrapper.AgentContainer;
 import jade.wrapper.AgentController;
+import jade.wrapper.ControllerException;
 import java.util.ArrayList;
 import java.util.Map;
 
 public class Main {
-    public static final int MAP_COL = 60;
-    public static final int MAP_ROWS = 60;
+    public static final int MAP_COL = 200;
+    public static final int MAP_ROWS = 200;
     
     public static final String SEARCHER_ID = "Searcher";
     public static final String SANTA_ID = "Santa";
@@ -24,6 +25,8 @@ public class Main {
     
     private static Environment environment;
     private static GUI gui;
+    
+    private static AgentContainer agentContainer;
             
     public static RunStatus checkRunStatus(){
         try{
@@ -68,14 +71,12 @@ public class Main {
             profile.setParameter(Profile.MAIN_HOST, "localhost");
             profile.setParameter(Profile.CONTAINER_NAME, name);
 
-            AgentContainer agentContainer = rt.createAgentContainer(profile);
+            if (agentContainer == null || !agentContainer.isJoined()) {
+                agentContainer = rt.createAgentContainer(profile);
+            }
 
-            // JADE devuelve null si no consigue unirse a la plataforma.
-            // Lo comprobamos antes de abrir una partida en el laboratorio.
             if (agentContainer == null) {
-                throw new IllegalStateException(
-                        "No se pudo conectar con JADE en localhost. "
-                        + "Arranca primero el servidor con ejecutar_servidor.sh.");
+                printGUI("No se pudo conectar con JADE en localhost. Arranca primero el servidor con ejecutar_servidor.sh.");
             }
 
             if(challengeID == 1){
@@ -120,10 +121,9 @@ public class Main {
                 // Limpiar agentes antiguos que queden en el contenedor
                 for (String n: names) {
                     try{
-                        if(agentContainer.getAgent(n + "@dba_server") != null)
-                            agentContainer.getAgent(n + "@dba_server").kill();
+                        agentContainer.getAgent(n).kill();
                     }
-                    catch (Exception e){
+                    catch (ControllerException e){
                         printGUI("El agente " + n + " ya estaba eliminado");
                     }
                 }
@@ -176,6 +176,7 @@ public class Main {
         int firstVisibleCol = agentPos.getSecond()- MAP_COL / 2;
         ArrayList<ArrayList<CellType>> visibleMap = new ArrayList<>(MAP_ROWS);
 
+        // Ponemos al agente en medio y pintamos el mapa
         for (int viewRow = 0; viewRow < MAP_ROWS; viewRow++) {
             ArrayList<CellType> row = new ArrayList<>(MAP_COL);
             int worldRow = firstVisibleRow + viewRow;
@@ -183,8 +184,7 @@ public class Main {
             for (int viewCol = 0; viewCol < MAP_COL; viewCol++) {
                 int worldCol = firstVisibleCol + viewCol;
                 CellType cell = CellType.UNKNOWN;
-
-                // Position solo acepta coordenadas no negativas.
+                
                 if (worldRow >= 0 && worldCol >= 0) {
                     cell = map.getOrDefault(new Pair<>(worldRow, worldCol), CellType.UNKNOWN);
                 }

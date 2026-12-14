@@ -59,22 +59,28 @@ public class BHGrid extends Behaviour {
                     if (active_hand
                             && (optimalCellType == CellType.FREE || optimalCellType == CellType.GOAL)
                             && currentDistance < wallFollowStartDistance) {
-                        // La ruta preferida está libre y ya hemos progresado desde el obstáculo.
                         active_hand = false;
                         wallFollowStartDistance = -1;
                         move(optimalDirection);
-                    } else if (!active_hand && (optimalCellType == CellType.FREE || optimalCellType == CellType.GOAL)) {
+                        Main.printGUI("[COMPORTAMIENTO]: Se pasa de mano " + hand_decision + " a greedy");
+                    } 
+                    else if (!active_hand && (optimalCellType == CellType.FREE || optimalCellType == CellType.GOAL)) {
                         move(optimalDirection);
-                    } else if (!active_hand && optimalCellType == CellType.WALL) {
-                        // Orientarse en paralelo al muro para dejarlo a la derecha.
+                        Main.printGUI("[COMPORTAMIENTO]: Greedy");
+                    } 
+                    else if (!active_hand && optimalCellType == CellType.WALL) {
                         active_hand = true;
                         wallFollowStartDistance = currentDistance;
 
                         hand_decision = getOptimalHandType(objetivo);
                         last_move = (hand_decision.equals("right")) ? turnLeft(optimalDirection) : turnRight(optimalDirection);
+                        
                         followWall(hand_decision);
-                    } else if (active_hand) {
+                        Main.printGUI("[COMPORTAMIENTO]: Se pasa de greedy a mano " + hand_decision);
+                    } 
+                    else if (active_hand) {
                         followWall(hand_decision);
+                            Main.printGUI("[COMPORTAMIENTO]: Mano " + hand_decision);
                     }
                 }
             }

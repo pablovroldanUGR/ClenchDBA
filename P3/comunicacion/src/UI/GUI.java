@@ -4,7 +4,12 @@ import common.RunStatus;
 import java.awt.Color;
 import entorno.Main;
 import java.awt.Font;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
 import javax.swing.JPanel;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.border.EmptyBorder;
 import java.util.ArrayList;
 import common.CellType;
@@ -143,6 +148,70 @@ public class GUI extends javax.swing.JFrame {
     public GUI() {
         initComponents();
         initComponentsCustom();
+        configureResponsiveLayout();
+        setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
+    }
+
+    private void configureResponsiveLayout() {
+        JPanel root = new JPanel(new BorderLayout(12, 12));
+        root.setBorder(new EmptyBorder(12, 12, 12, 12));
+        root.setBackground(BACKGROUND);
+
+        JPanel mapAndInfo = new JPanel(new BorderLayout(18, 0));
+        mapAndInfo.setOpaque(false);
+
+        JPanel mapArea = new JPanel(null) {
+            @Override
+            public void doLayout() {
+                int side = Math.min(getWidth(), getHeight());
+                int x = (getWidth() - side) / 2;
+                int y = (getHeight() - side) / 2;
+                mapPanel.setBounds(x, y, side, side);
+            }
+        };
+        mapArea.setOpaque(false);
+        mapArea.setPreferredSize(new Dimension(480, 480));
+        mapArea.add(mapPanel);
+        mapAndInfo.add(mapArea, BorderLayout.CENTER);
+
+        // BorderLayout.EAST conserva el ancho preferido y ajusta solo la altura.
+        jScrollPane2.setPreferredSize(new Dimension(303, 480));
+        mapAndInfo.add(jScrollPane2, BorderLayout.EAST);
+        root.add(mapAndInfo, BorderLayout.CENTER);
+
+        JPanel bottom = new JPanel(new BorderLayout(18, 0));
+        bottom.setOpaque(false);
+        // La región central inferior crece en ancho; la altura la fija el tamaño
+        // preferido de la terminal.
+        jScrollPane1.setPreferredSize(new Dimension(641, 138));
+        bottom.add(jScrollPane1, BorderLayout.CENTER);
+
+        JPanel controls = new JPanel();
+        controls.setOpaque(false);
+        controls.setLayout(new BoxLayout(controls, BoxLayout.Y_AXIS));
+
+        JPanel challengeControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        challengeControls.setOpaque(false);
+        challengeControls.add(jLabel1);
+        challengeControls.add(challengeSelector);
+        controls.add(challengeControls);
+        controls.add(Box.createVerticalStrut(10));
+
+        startButton.setPreferredSize(new Dimension(104, 40));
+        startButton.setMaximumSize(new Dimension(104, 40));
+        startButton.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        controls.add(startButton);
+        controls.add(Box.createVerticalStrut(10));
+
+        stopButton.setPreferredSize(new Dimension(104, 40));
+        stopButton.setMaximumSize(new Dimension(104, 40));
+        stopButton.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+        controls.add(stopButton);
+        bottom.add(controls, BorderLayout.EAST);
+
+        root.add(bottom, BorderLayout.SOUTH);
+        setContentPane(root);
+        pack();
     }
 
     /**

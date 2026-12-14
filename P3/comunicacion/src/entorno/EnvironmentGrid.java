@@ -181,16 +181,16 @@ public class EnvironmentGrid extends Environment {
     public int getEnergyLeft() {
         
         if (this.runID != -1) {
-
             ResponseLAB response = api.getSensor(this.runID, this.SENSOR_ENERGY, super.agents.get(AGENT_ROLE_CODE).agentID);
 
             if (response != null) {
-
                 this.runStatus = response.runStatus;
                 
                 if(response.value.get("mode").equals("FINITE")){
                     this.energy_left = Integer.parseInt(response.value.get("remaining"));
                 }
+                
+                Main.updateInfo(this.toString());
             } else {
                 Main.printGUI("Algo salio mal. Response = null (Grid.getEnergyLeft)");
             }
@@ -251,8 +251,8 @@ public class EnvironmentGrid extends Environment {
 
     public String toString() {
 
-        return "Challenge:" + this.challengeID + "\n" + "Posición Agente: [ " + this.position.getFirst() + " ][ " + this.position.getSecond() + " ]\n"
-                + "Posición Objetivo : [ " + this.current_target_pos.getFirst() + " ][ " + this.current_target_pos.getSecond() + " ]\n"
+        return "Challenge:" + this.challengeID + "\n" + "Posición Agente: " + this.position.toString() + "\n"
+                + "Posición Objetivo : " + this.current_target_pos.toString() + "\n"
                 + "Energía: " + this.energy_left;
     }
     
