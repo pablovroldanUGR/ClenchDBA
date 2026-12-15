@@ -16,6 +16,8 @@ Este documento compara el código real de las dos ramas. Los métodos que se mue
 **Sobre “en qué fallaba el antiguo”:** varios métodos de `main` daban resultados correctos. Su problema era repetir viajes al servidor y crear recursos HTTP innecesarios. Cuando hay un fallo funcional o un cambio en el tratamiento de errores se señala de forma explícita, sin confundirlo con una mera ineficiencia.
 
 
+**Cómo interpretar el ahorro de cada cambio.** Al inicio de cada apartado se indica el tiempo que evita o se aclara que no tiene un ahorro independiente. Las cifras en ms/paso son estimaciones basadas en las esperas HTTP medias medidas en el challenge 22, recogidas en [el análisis de rendimiento](rendimiento-challenge-22.md). No se cronometró cada cambio por separado ni se hizo una medición de rendimiento contra `main`: la comparación con `main` de este documento es de código. La muestra de tiempos ya utilizaba el cliente HTTP compartido. Los ahorros corresponden a consultas que efectivamente se evitan; las lecturas iniciales, las verificaciones y los errores reducen el ahorro neto. **No se deben sumar los apartados de soporte, los totales ni dos explicaciones de la misma consulta eliminada.**
+
 ## Índice
 
 
@@ -71,6 +73,8 @@ Este documento compara el código real de las dos ramas. Los métodos que se mue
 
 ## 1. Mapa exacto de archivos y cambios
 
+**Ahorro de tiempo: No tiene ahorro propio: es el inventario de cambios. No debe sumarse a los apartados siguientes.**
+
 
 | Archivo | Código de optimización o apoyo añadido/cambiado | Tipo de cambio |
 | --- | --- | --- |
@@ -94,6 +98,8 @@ Este documento compara el código real de las dos ramas. Los métodos que se mue
 <a id="http"></a>
 
 ## 2. Cliente HTTP compartido
+
+**Ahorro de tiempo: No cuantificado en ms/paso. Reutilizar `HttpClient` evita crear clientes, selectores e hilos por petición, pero no elimina ninguna consulta por sí solo. El perfil utilizado para cuantificar las demás mejoras ya tenía el cliente compartido; por tanto, no permite atribuirle un ahorro temporal separado.**
 
 
 **Funcionalidad.** Enviar todas las peticiones del cliente DBA Lab.
@@ -158,6 +164,8 @@ Los ocho métodos completos, con su código original y nuevo, están en el [anex
 
 ## 3. Nuevos campos, validez y caducidad
 
+**Ahorro de tiempo: Sin ahorro directo independiente. Estos campos permiten las cachés; su beneficio ya se contabiliza en posición, energía, objetivo y estado.**
+
 
 ### Código original: estado del mundo guardado en Grid
 
@@ -220,6 +228,8 @@ Los ocho métodos completos, con su código original y nuevo, están en el [anex
 <a id="estado"></a>
 
 ## 4. Reutilización de control.runStatus
+
+**Ahorro de tiempo: ≈4,31 ms por paso en el que se evita el GET de estado. Es el menor ahorro HTTP cuantificado. El plazo de 1 segundo solo indica antigüedad de la observación: no garantiza que el estado remoto siga siendo el mismo. Además, una respuesta histórica de acciones puede contener un estado histórico aunque se reciba ahora; no debe interpretarse como una comprobación actual. Esta cifra describe el ahorro de la implementación, no una garantía de corrección de esa suposición.**
 
 
 **Funcionalidad.** Comprobar si la partida sigue activa antes de que Grid continúe.
@@ -341,6 +351,8 @@ Desglose: `null` y ausencia de `runStatus` invalidan la respuesta; si hay un `ru
 
 ## 5. Caché de posición
 
+**Ahorro de tiempo: ≈33,85 ms por paso al evitar la lectura de posición anterior a la decisión. La lectura posterior al movimiento aporta otros ≈27,75 ms en el apartado 6: ambas mejoras de posición suman ≈61,60 ms por paso. No sumar ese total otra vez. Las lecturas iniciales y las resincronizaciones reducen el ahorro neto.**
+
 
 **Funcionalidad.** Obtener la posición que utiliza Grid para decidir y comprobar la llegada.
 
@@ -432,6 +444,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/entorno/EnvironmentGrid.java`, a parti
 <a id="movimiento"></a>
 
 ## 6. Movimiento confirmado y actualización local
+
+**Ahorro de tiempo: ≈27,75 ms por paso al sustituir la lectura de posición posterior al movimiento por la actualización local confirmada. Este método también permite descontar energía localmente, cuyo ahorro de ≈46,16 ms se cuenta exclusivamente en el apartado 7. El POST que ejecuta el movimiento sigue siendo necesario: sus ≈82,43 ms medios no se eliminan.**
 
 
 **Funcionalidad.** Enviar la dirección elegida por el comportamiento y mantener el estado de ese paso.
@@ -612,6 +626,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/entorno/EnvironmentGrid.java`, a parti
 
 ## 7. Caché y cálculo de energía
 
+**Ahorro de tiempo: ≈46,16 ms por paso al evitar la consulta habitual de energía: es la mayor eliminación de una consulta individual en la muestra. Se mantiene la lectura inicial y las verificaciones periódicas; por ello, el ahorro neto promedio será algo menor. No hay que sumarlo de nuevo como parte del apartado 6.**
+
 
 **Funcionalidad.** Entregar el saldo restante al agente y a la salida de progreso.
 
@@ -707,6 +723,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/entorno/EnvironmentGrid.java`, a parti
 
 ## 8. Objetivo del Grid normal
 
+**Ahorro de tiempo: Una consulta del objetivo evitada por paso después de la lectura inicial, mientras siga siendo válido. No hay una medición en ms específica del Grid normal. Los ≈30,74 ms del apartado 9 corresponden al objetivo de rescate y no demuestran la misma latencia en este tipo de challenge. Este caso y el apartado 9 son alternativas según el entorno, no dos ahorros acumulables en un mismo paso.**
+
 
 **Funcionalidad.** Obtener la casilla final en los retos anteriores de tipo Grid.
 
@@ -787,6 +805,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/entorno/EnvironmentGrid.java`, a parti
 <a id="objetivo-rescate"></a>
 
 ## 9. Objetivo de Christmas y avance de misión
+
+**Ahorro de tiempo: ≈30,74 ms por paso al evitar releer el objetivo de Rudolph durante el mismo tramo. Se mantiene la consulta inicial y la necesaria al cambiar de objetivo o invalidar la caché. La cifra corresponde al challenge 22; no incluye un ahorro adicional por las validaciones de las acciones de misión.**
 
 
 **Funcionalidad.** Mantener el reno o la cabaña activa que comunica Rudolph.
@@ -1061,6 +1081,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/entorno/EnviromentChristmasRescue.java
 
 ## 10. getBumpers completo: caché y sensor
 
+**Ahorro de tiempo: ≈40,08 ms por cada paso en el que las cuatro casillas adyacentes ya están conocidas y se evita el sensor; 0 ms de ahorro HTTP cuando hay que leer los bumpers. Si la proporción de pasos que reutilizan el mapa es p, la contribución media estimada es 40,08 × p ms/paso. El efecto adicional de usar `EnumMap` no se ha medido por separado.**
+
 
 **Funcionalidad.** Devolver el tipo de casilla de las cuatro direcciones adyacentes.
 
@@ -1209,6 +1231,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/entorno/EnvironmentGrid.java`, a parti
 
 ## 11. Verificación cada 100 pasos o 10 segundos
 
+**Ahorro de tiempo: Sin ahorro adicional independiente. La verificación consume consultas de posición y energía que reducen ligeramente los ahorros de los apartados 5–7. En régimen estable, si la comprobación se activa cada 100 movimientos, el coste orientativo amortizado de esas dos lecturas es ≈0,74–0,80 ms/paso, usando las medias observadas de posición y energía. El límite de 10 segundos, las invalidaciones y la fase de lectura pueden cambiar esa frecuencia; no es una medida directa del verificador.**
+
 
 **Funcionalidad.** Decidir cuándo contrastar de nuevo un dato calculado localmente.
 
@@ -1255,6 +1279,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/entorno/EnvironmentGrid.java`, a parti
 <a id="lecturas"></a>
 
 ## 12. Lecturas fallidas y validación de sensores
+
+**Ahorro de tiempo: Sin ahorro directo en una ejecución sin errores. Ante fallos puede añadir una consulta de estado y un reintento de sensor. Su función es validar y recuperar lecturas; no se le atribuye una mejora de pasos/s.**
 
 
 **Funcionalidad.** Leer percepciones sin devolver silenciosamente un dato antiguo ante una respuesta fallida.
@@ -1347,6 +1373,8 @@ En `sensorInt`, una cadena ausente, no numérica o que no cabe en `int` provoca 
 
 ## 13. Recuperación de movimientos sin repetirlos
 
+**Ahorro de tiempo: Sin ahorro directo en la ruta normal: si la respuesta confirma el movimiento, no hay consultas de recuperación. Si es incierta, se añaden GET y esperas entre intentos. Evita repetir una acción cuya ejecución se desconoce, pero no hay una medición separada de tiempo ahorrado en ese caso.**
+
 
 **Funcionalidad.** Resolver si un POST de movimiento realmente se aplicó cuando su respuesta no es concluyente.
 
@@ -1429,6 +1457,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/entorno/EnvironmentGrid.java`, a parti
 <a id="resultado-http"></a>
 
 ## 14. Nuevos GET de resultados en ConexAPI
+
+**Ahorro de tiempo: Sin ahorro directo independiente. Estos GET solo permiten recuperar resultados inciertos y añaden tiempo cuando se usan; no eliminan una espera habitual por paso. El beneficio funcional de no repetir movimientos pertenece al apartado 13.**
 
 
 **Funcionalidad.** Consultar un resultado de acción ya registrado en el servidor.
@@ -1525,6 +1555,8 @@ Las rutas resultantes son `GET /runs/{runId}/agents/{agentId}/actions/last` y `G
 <a id="parser"></a>
 
 ## 15. Nuevo input.actionCode en ResponseLAB
+
+**Ahorro de tiempo: Sin ahorro de peticiones ni ahorro temporal medido. El parseo de `input.actionCode` añade una comprobación local para correlacionar el resultado recuperado con la acción solicitada.**
 
 
 **Funcionalidad.** Saber a qué acción corresponde el resultado recuperado.
@@ -1657,6 +1689,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/api/ResponseLAB.java`, a partir de la 
 
 ## 16. Aborto y cierre de la partida
 
+**Ahorro de tiempo: Sin ahorro directo de tiempo por paso. Gestiona el cierre y el aborto ante resultados no fiables; puede añadir la petición de cierre. No se contabiliza como aceleración.**
+
 
 **Funcionalidad.** Detener la ejecución cuando los datos o el resultado de una acción no pueden confirmarse.
 
@@ -1763,6 +1797,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/entorno/EnvironmentGrid.java`, a parti
 <a id="reinicio"></a>
 
 ## 17. Reinicio de cachés e IDs desde cero
+
+**Ahorro de tiempo: Sin ahorro directo de tiempo por paso. Evita reutilizar datos de otra partida y admite IDs de acción desde cero. Las lecturas que se repiten al reiniciar son necesarias; no constituyen una mejora de velocidad.**
 
 
 **Funcionalidad.** Preparar el entorno para una partida nueva e invalidar información que ya no es fiable.
@@ -1891,6 +1927,8 @@ Las pruebas ahora cubren también `STARTED` con ID cero, pérdida de su respuest
 
 ## 18. synchronized y volatile
 
+**Ahorro de tiempo: Sin ahorro directo cuantificado. `synchronized` y `volatile` aportan exclusión mutua y visibilidad entre hilos; no eliminan HTTP y pueden añadir un pequeño coste local que no se ha aislado en las medidas.**
+
 
 **Funcionalidad.** Coordinar la información compartida entre agentes y el hilo que observa el estado de la partida.
 
@@ -1958,6 +1996,8 @@ Los métodos añadidos `checkStatus`, `closeRun` e `invalidateReadings` del ento
 <a id="mision"></a>
 
 ## 19. Validación de acciones de Santa y Rudolph
+
+**Ahorro de tiempo: Sin ahorro directo independiente. Validar las acciones de Santa y Rudolph protege la coherencia de la misión. Los ≈30,74 ms/paso de reutilizar el objetivo ya están contados en el apartado 9.**
 
 
 **Funcionalidad.** Comprobar que una acción de misión realmente se ha confirmado antes de continuar con el estado local.
@@ -2113,6 +2153,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/entorno/EnviromentChristmasRescue.java
 
 ## 20. Orden de lectura de energía en BHGrid
 
+**Ahorro de tiempo: Sin ahorro directo por cambiar el orden de estas llamadas: se mantiene el número de llamadas Java. El ahorro de la consulta HTTP de energía procede de la caché y del descuento local de los apartados 6–7, y no se vuelve a contar aquí.**
+
 
 **Funcionalidad.** Actualizar el campo `energy` del agente alrededor de un movimiento.
 
@@ -2175,6 +2217,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/Behaviours/BHGrid.java`, a partir de l
 
 ## 21. Un paso completo antes y después
 
+**Ahorro de tiempo: ≈142,80 ms por paso habitual de rescate al evitar cinco consultas: de ≈265,31 a ≈122,51 ms/paso (≈53,8 % menos espera HTTP). Con las cuatro casillas vecinas conocidas, se evitan otros ≈40,08 ms: ahorro total ≈182,88 ms/paso y espera restante ≈82,43 ms (≈68,9 % menos). Son totales de los apartados anteriores, no ahorros adicionales; excluyen lecturas iniciales, verificaciones, cambios de misión y errores.**
+
 
 ### En main: siete peticiones por paso con movimiento
 
@@ -2212,6 +2256,8 @@ No todos los pasos hacen exactamente dos peticiones: hacen falta lecturas inicia
 <a id="validacion"></a>
 
 ## 22. Pruebas, medidas y límites de la comparación
+
+**Ahorro de tiempo: Las pruebas y la documentación no aportan ahorro en producción. La medición real posterior fue de 7,54 pasos/s; la muestra previa a las cachés mostraba 3,82 pasos/s. Son ejecuciones distintas, no una prueba aislada de cada cambio ni una comparación de velocidad contra la GUI de `main`. Las cifras anteriores estiman el coste de las consultas evitadas a partir del perfil, no un tiempo garantizado.**
 
 
 ### Pruebas añadidas
@@ -2276,11 +2322,15 @@ Un diff sin filtrar también muestra renombres de impresión y contexto de salid
 
 ## Anexo A. Los ocho métodos HTTP: original y nuevo completos
 
+**Ahorro de tiempo: no cuantificado por método. Los ocho cambios reutilizan el mismo cliente del apartado 2; no son ocho ahorros medidos adicionales.**
+
 
 En los ocho pares siguientes, la modificación de rendimiento común es retirar la creación local de `HttpClient` y enviar mediante `HTTP_CLIENT`. Las diferencias de `printGUI`/`printConsole` son de salida y no forman parte del ahorro. Se muestran completos para especificar todas las ubicaciones afectadas, no solo un ejemplo representativo.
 
 
 ### A.1. `getChallenges`
+
+**Ahorro de tiempo: No cuantificado. Afecta a la consulta de challenges, no a cada movimiento; es la reutilización del cliente del apartado 2.**
 
 Lista los challenges disponibles; realiza GET de descubrimiento.
 
@@ -2391,6 +2441,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/api/ConexAPI.java`, a partir de la lí
 
 ### A.2. `getStatus`
 
+**Ahorro de tiempo: No cuantificado para reutilizar el cliente. Los ≈4,31 ms/paso del apartado 4 proceden de evitar la llamada completa, no de este cambio de transporte; no se suman aquí.**
+
 Consulta el control de una run por GET. La caché está en el entorno Grid, no en este método HTTP.
 
 
@@ -2473,6 +2525,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/api/ConexAPI.java`, a partir de la lí
 
 
 ### A.3. `startChallenge`
+
+**Ahorro de tiempo: No cuantificado. Afecta al inicio de la partida; no hay una reducción medida del tiempo por paso.**
 
 Envía el POST de creación de run y obtiene los participantes. No se han suprimido esas operaciones iniciales.
 
@@ -2575,6 +2629,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/api/ConexAPI.java`, a partir de la lí
 
 
 ### A.4. `getSensor`
+
+**Ahorro de tiempo: No cuantificado para reutilizar el cliente. Los ahorros de posición, energía, objetivo y bumpers se cuentan al evitar invocar este método en los apartados respectivos; no se vuelven a sumar aquí.**
 
 Lee una percepción por POST, con participante explícito cuando se proporciona.
 
@@ -2679,6 +2735,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/api/ConexAPI.java`, a partir de la lí
 
 ### A.5. `executeAction`
 
+**Ahorro de tiempo: No cuantificado para reutilizar el cliente. La petición de movimiento sigue siendo necesaria y sus ≈82,43 ms medios no desaparecen.**
+
 Envía acciones normales como los movimientos cardinales.
 
 
@@ -2782,6 +2840,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/api/ConexAPI.java`, a partir de la lí
 
 
 ### A.6. `executeAction` — sobrecarga con request
+
+**Ahorro de tiempo: No cuantificado. Comparte cliente para las acciones de misión, que no ocurren en cada paso; no hay una medida separada.**
 
 Envía acciones con request de misión, como FIRST o CONFIRM.
 
@@ -2905,6 +2965,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/api/ConexAPI.java`, a partir de la lí
 
 ### A.7. `closeChallenge`
 
+**Ahorro de tiempo: No cuantificado. Afecta al cierre de la partida, no a la velocidad habitual de desplazamiento.**
+
 Solicita cerrar una run por POST.
 
 
@@ -2987,6 +3049,8 @@ Procedencia: `sin_gui:P3/comunicacion/src/api/ConexAPI.java`, a partir de la lí
 
 
 ### A.8. `getAgentInfo`
+
+**Ahorro de tiempo: No cuantificado. Afecta a la lectura de información del agente, no a cada paso de exploración.**
 
 Consulta la configuración y capacidades de los participantes del challenge.
 
