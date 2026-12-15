@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.Map;
 
 public class Main {
-    public static final int MAP_COL = 200;
-    public static final int MAP_ROWS = 200;
+    public static final int MAP_COL = 100;
+    public static final int MAP_ROWS = 100;
     
     public static final String SEARCHER_ID = "Searcher";
     public static final String SANTA_ID = "Santa";

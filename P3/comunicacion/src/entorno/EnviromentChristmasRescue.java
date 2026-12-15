@@ -171,11 +171,11 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     @Override
     public String toString() {
 
-        return "Challenge:" + this.challengeID + "\n" + "Posición Buscador: [ " + this.position.getFirst() + " ][ " + this.position.getSecond() + " ]\n"
+        return "Challenge:" + this.challengeID + "\n" + "Posición Buscador: " + this.position.toString() + " \n"
                 + "Objetivo actual : \n"
-                + "Tipo:\t" + current_target.kind + " \n" 
-                + "ID:\t" + current_target.id + " \n" 
-                + "Posición:\t" + current_target.pos.toString() + " \n"
+                + "\tTipo:" + current_target.kind + " \n" 
+                + "\tID:" + current_target.id + " \n" 
+                + "\tPosición:" + current_target.pos.toString() + " \n"
                 + "Energía: " + this.energy_left;
     }
 

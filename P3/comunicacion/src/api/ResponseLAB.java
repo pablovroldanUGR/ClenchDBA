@@ -5,10 +5,8 @@ import common.RunStatus;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import common.Pair;
 import entorno.Main;
 
 // Importante cargar datos nuevos al hacer una acción.

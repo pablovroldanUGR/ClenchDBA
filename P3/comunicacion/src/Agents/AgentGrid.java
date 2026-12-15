@@ -5,7 +5,6 @@ import entorno.Environment;
 import entorno.EnvironmentGrid;
 import common.Pair;
 import Behaviours.BHGrid;
-import Behaviours.BHRudolph;
 
 public class AgentGrid extends BasicAgent{
     public Pair<Integer, Integer> position = new Pair<>();

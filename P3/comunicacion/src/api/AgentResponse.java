@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package api;
 
 import com.google.gson.JsonArray;
@@ -11,10 +7,6 @@ import com.google.gson.JsonParser;
 import entorno.Main;
 import java.util.ArrayList;
 
-
-/**
- * Clase para representar la respuesta de DBA_LAB con la info de un agente
- */
 public class AgentResponse {
     public String roleCode;
     public int agentID;

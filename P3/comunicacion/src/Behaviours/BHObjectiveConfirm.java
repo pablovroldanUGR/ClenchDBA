@@ -1,7 +1,6 @@
 package Behaviours;
 
 import Agents.AgentSearcher;
-import common.RunStatus;
 import entorno.EnviromentChristmasRescue;
 import jade.core.behaviours.OneShotBehaviour;
 import jade.lang.acl.ACLMessage;

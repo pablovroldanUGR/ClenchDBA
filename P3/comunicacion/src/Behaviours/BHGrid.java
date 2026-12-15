@@ -62,11 +62,11 @@ public class BHGrid extends Behaviour {
                         active_hand = false;
                         wallFollowStartDistance = -1;
                         move(optimalDirection);
-                        Main.printGUI("[COMPORTAMIENTO]: Se pasa de mano " + hand_decision + " a greedy");
+                        //Main.printGUI("[COMPORTAMIENTO]: Se pasa de mano " + hand_decision + " a greedy");
                     } 
                     else if (!active_hand && (optimalCellType == CellType.FREE || optimalCellType == CellType.GOAL)) {
                         move(optimalDirection);
-                        Main.printGUI("[COMPORTAMIENTO]: Greedy");
+                        //Main.printGUI("[COMPORTAMIENTO]: Greedy");
                     } 
                     else if (!active_hand && optimalCellType == CellType.WALL) {
                         active_hand = true;
@@ -76,11 +76,11 @@ public class BHGrid extends Behaviour {
                         last_move = (hand_decision.equals("right")) ? turnLeft(optimalDirection) : turnRight(optimalDirection);
                         
                         followWall(hand_decision);
-                        Main.printGUI("[COMPORTAMIENTO]: Se pasa de greedy a mano " + hand_decision);
+                        //Main.printGUI("[COMPORTAMIENTO]: Se pasa de greedy a mano " + hand_decision);
                     } 
                     else if (active_hand) {
                         followWall(hand_decision);
-                            Main.printGUI("[COMPORTAMIENTO]: Mano " + hand_decision);
+                        //Main.printGUI("[COMPORTAMIENTO]: Mano " + hand_decision);
                     }
                 }
             }

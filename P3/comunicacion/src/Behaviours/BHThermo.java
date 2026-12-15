@@ -3,7 +3,6 @@ package Behaviours;
 import Agents.AgentTemp;
 import common.RunStatus;
 import entorno.EnvironmentThermo;
-import entorno.Main;
 import jade.core.behaviours.*;
 
 public class BHThermo extends Behaviour {

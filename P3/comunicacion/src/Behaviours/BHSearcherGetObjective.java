@@ -10,8 +10,6 @@ public class BHSearcherGetObjective extends OneShotBehaviour {
     private AgentSearcher searcher;
     private EnviromentChristmasRescue environment;
 
-    private ACLMessage msg;
-
     @Override
     public void action() {
         
