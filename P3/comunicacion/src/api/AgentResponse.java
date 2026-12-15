@@ -84,7 +84,7 @@ public class AgentResponse {
             }
 
         } catch (Exception e) {
-            Main.printGUI("[API][ERROR] No se pudo interpretar la respuesta: " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudo interpretar la respuesta: " + e.getMessage());
             return;
         }
     }

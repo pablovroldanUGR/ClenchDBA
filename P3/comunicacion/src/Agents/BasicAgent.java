@@ -11,17 +11,17 @@ public abstract class BasicAgent extends Agent{
     public String name = "[AGENT]";
     
     public void printMessage(String msg) {
-        Main.printGUI(name + msg);
+        Main.printConsole(name + msg);
     }
 
     @Override
     protected void takeDown(){
         
         try{
-            Main.printGUI(this.name + " Finalizado. Estado: " + this.environment.runStatus);
+            Main.printConsole(this.name + " Finalizado. Estado: " + this.environment.runStatus);
         }
         catch (Exception e){
-            Main.printGUI(this.name + "[ERROR]: No se pudo cerrar la run: " + e.getMessage());
+            Main.printConsole(this.name + "[ERROR]: No se pudo cerrar la run: " + e.getMessage());
         }
     }
 }

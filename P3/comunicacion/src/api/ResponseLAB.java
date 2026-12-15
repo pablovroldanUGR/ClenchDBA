@@ -21,6 +21,7 @@ public class ResponseLAB {
     public int actionId;
     public String actionStatus;
     public String reasonCodeAction;
+    public String inputActionCode;
     
     // Respuesta de control de DBA_LAB
     public int runId;
@@ -42,6 +43,7 @@ public class ResponseLAB {
         this.actionId = -1;
         this.actionStatus = "";
         this.reasonCodeAction = "";
+        this.inputActionCode = null;
         
         // Control
         this.runId = -1;
@@ -133,13 +135,20 @@ public class ResponseLAB {
             if (json.has("actionStatus") && !json.get("actionStatus").isJsonNull()) {
                 this.actionStatus = json.get("actionStatus").getAsString();
             }
+
+            if (json.has("input") && json.get("input").isJsonObject()) {
+                JsonObject input = json.getAsJsonObject("input");
+                if (input.has("actionCode") && !input.get("actionCode").isJsonNull()) {
+                    this.inputActionCode = input.get("actionCode").getAsString();
+                }
+            }
             
             if (json.has("reasonCode") && !json.get("reasonCode").isJsonNull()) {
                 this.reasonCodeAction = json.get("reasonCode").getAsString();
             }
 
         } catch (Exception e) {
-            Main.printGUI("[API][ERROR] No se pudo interpretar la respuesta: " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudo interpretar la respuesta: " + e.getMessage());
             return;
         }
     }
@@ -177,7 +186,7 @@ public class ResponseLAB {
             }
 
         } catch (Exception e) {
-            Main.printGUI("[API][ERROR] No se pudo interpretar la respuesta: " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudo interpretar la respuesta: " + e.getMessage());
             return;
         }
     }

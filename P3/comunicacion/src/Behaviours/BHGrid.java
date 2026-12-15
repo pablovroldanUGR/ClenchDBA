@@ -47,6 +47,7 @@ public class BHGrid extends Behaviour {
             if (grid.runStatus == RunStatus.ACTIVE) {
                 position = grid.getPos();
                 objetivo = grid.getTargetPos();
+                grid.reportProgress();
                 ((AgentGrid) myAgent).position = position;
                 if (!position.equals(objetivo)) {
 
@@ -62,11 +63,11 @@ public class BHGrid extends Behaviour {
                         active_hand = false;
                         wallFollowStartDistance = -1;
                         move(optimalDirection);
-                        Main.printGUI("[COMPORTAMIENTO]: Se pasa de mano " + hand_decision + " a greedy");
+                        Main.printConsole("[COMPORTAMIENTO]: Se pasa de mano " + hand_decision + " a greedy");
                     } 
                     else if (!active_hand && (optimalCellType == CellType.FREE || optimalCellType == CellType.GOAL)) {
                         move(optimalDirection);
-                        Main.printGUI("[COMPORTAMIENTO]: Greedy");
+                        Main.printConsole("[COMPORTAMIENTO]: Greedy");
                     } 
                     else if (!active_hand && optimalCellType == CellType.WALL) {
                         active_hand = true;
@@ -76,17 +77,17 @@ public class BHGrid extends Behaviour {
                         last_move = (hand_decision.equals("right")) ? turnLeft(optimalDirection) : turnRight(optimalDirection);
                         
                         followWall(hand_decision);
-                        Main.printGUI("[COMPORTAMIENTO]: Se pasa de greedy a mano " + hand_decision);
+                        Main.printConsole("[COMPORTAMIENTO]: Se pasa de greedy a mano " + hand_decision);
                     } 
                     else if (active_hand) {
                         followWall(hand_decision);
-                            Main.printGUI("[COMPORTAMIENTO]: Mano " + hand_decision);
+                            Main.printConsole("[COMPORTAMIENTO]: Mano " + hand_decision);
                     }
                 }
             }
 
         } catch (Exception e) {
-            Main.printGUI("[GRID][ERROR] El agente no pudo consultar el entorno: " + e.getMessage());
+            Main.printConsole("[GRID][ERROR] El agente no pudo consultar el entorno: " + e.getMessage());
             myAgent.doDelete();
         }
 
@@ -207,8 +208,8 @@ public class BHGrid extends Behaviour {
     private void move(Direction nextDirection) {
 
         direction = nextDirection;
-        ((AgentGrid) myAgent).energy = grid.getEnergyLeft();
         grid.move(direction);
+        ((AgentGrid) myAgent).energy = grid.getEnergyLeft();
         last_move = direction;
     }
 

@@ -36,7 +36,7 @@ public class EnvironmentThermo extends Environment{
             }
         }
         else{
-            Main.printGUI("[THERMO][ERROR] No se pueden leer los límites: falta una run activa.");
+            Main.printConsole("[THERMO][ERROR] No se pueden leer los límites: falta una run activa.");
         }
     }
     
@@ -60,7 +60,7 @@ public class EnvironmentThermo extends Environment{
             }
         }
         else{
-            Main.printGUI("[THERMO][ERROR] No se puede leer la temperatura: falta una run activa.");
+            Main.printConsole("[THERMO][ERROR] No se puede leer la temperatura: falta una run activa.");
         }
         
         return this.temperature;
@@ -73,10 +73,14 @@ public class EnvironmentThermo extends Environment{
             if(response != null){
                 this.runStatus = response.runStatus;
                 this.target = Double.valueOf(response.value.get("celsius"));
+                Main.updateInfo("[BOT] Challenge: " + challengeID
+                        + " | Temperatura actual: " + temperature + " °C"
+                        + " | Siguiente objetivo: " + target + " °C"
+                        + " | Tipo: TEMPERATURA | Energía restante: No aplica");
             }
         }
         else{
-            Main.printGUI("[THERMO][ERROR] No se puede leer la temperatura objetivo: falta una run activa.");
+            Main.printConsole("[THERMO][ERROR] No se puede leer la temperatura objetivo: falta una run activa.");
         }
         
         return this.target;
@@ -91,7 +95,7 @@ public class EnvironmentThermo extends Environment{
             }
         }
         else{
-            Main.printGUI("[THERMO][ERROR] No se puede activar la refrigeración: falta una run activa.");
+            Main.printConsole("[THERMO][ERROR] No se puede activar la refrigeración: falta una run activa.");
         }
     }
     
@@ -104,7 +108,7 @@ public class EnvironmentThermo extends Environment{
             }
         }
         else{
-            Main.printGUI("[THERMO][ERROR] No se puede desactivar la refrigeración: falta una run activa.");
+            Main.printConsole("[THERMO][ERROR] No se puede desactivar la refrigeración: falta una run activa.");
         }
     }
     

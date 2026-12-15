@@ -12,7 +12,7 @@ public abstract class Environment {
 
     protected ConexAPI api;
     private static Environment instance;
-    public RunStatus runStatus;
+    public volatile RunStatus runStatus;
     protected int runID;
     protected int challengeID;
     
@@ -62,12 +62,12 @@ public abstract class Environment {
                 this.runID = responseInfo.runId;
                 this.runStatus = responseInfo.runStatus;
                 this.agents = responseInfo.agents;
-                Main.printGUI("[RUN][STARTED] Reto " + this.challengeID + " (run " + this.runID + ")");
+                Main.printConsole("[RUN][STARTED] Reto " + this.challengeID + " (run " + this.runID + ")");
             } else {
-                Main.printGUI("[RUN][ERROR] No se pudo iniciar el reto " + this.challengeID + ".");
+                Main.printConsole("[RUN][ERROR] No se pudo iniciar el reto " + this.challengeID + ".");
             }
         } else {
-            Main.printGUI("[RUN][ERROR] Selecciona un reto antes de iniciarlo.");
+            Main.printConsole("[RUN][ERROR] Selecciona un reto antes de iniciarlo.");
         }
     }
 
@@ -91,7 +91,7 @@ public abstract class Environment {
         
         
         if(this.runStatus == RunStatus.SUCCEEDED){
-            Main.printGUI("[RUN][COMPLETED] Reto " + this.challengeID + " completado.");
+            Main.printConsole("[RUN][COMPLETED] Reto " + this.challengeID + " completado.");
         }
         
         return this.runStatus;
@@ -108,7 +108,7 @@ public abstract class Environment {
     public RunStatus closeRun() throws IOException, InterruptedException {
         
         if (this.runID == -1) {
-            Main.printGUI("[RUN][ERROR] No hay una run iniciada.");
+            Main.printConsole("[RUN][ERROR] No hay una run iniciada.");
             throw new IllegalStateException("No hay una run iniciada.");
         }
         
@@ -119,7 +119,7 @@ public abstract class Environment {
         }
 
         this.runStatus = responseInfo.runStatus;
-        Main.printGUI("[RUN][CLOSED] Run " + this.runID + " cerrada con estado " + this.runStatus + ".");
+        Main.printConsole("[RUN][CLOSED] Run " + this.runID + " cerrada con estado " + this.runStatus + ".");
 
         return this.runStatus;
     }

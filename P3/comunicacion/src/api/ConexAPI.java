@@ -14,6 +14,8 @@ import common.Pair;
 import entorno.Main;
 
 public class ConexAPI {
+    // Compartir el cliente permite reutilizar las conexiones y los hilos de E/S.
+    private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
     private String api;
     private String token;
     
@@ -32,8 +34,6 @@ public class ConexAPI {
        -------------------------------------------- */
     public ArrayList<Pair<Integer, String>> getChallenges(){
         
-        HttpClient http = HttpClient.newHttpClient();
-
         HttpRequest discovery = HttpRequest.newBuilder()
                 .uri(URI.create(this.api + "/challenges"))
                 .header("Authorization", "Bearer " + this.token)
@@ -41,14 +41,14 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(discovery, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(discovery, HttpResponse.BodyHandlers.ofString());
             
             // Comprobar que la respuesta HTTP es válida
             try{
                 validateResponse(responseHTTP);
             }
             catch (Exception e){
-                Main.printGUI("[API][ERROR] " + e.getMessage());
+                Main.printConsole("[API][ERROR] " + e.getMessage());
                 return null;
             }
 
@@ -69,15 +69,13 @@ public class ConexAPI {
             return listaParejas;
         }
         catch (Exception e){
-            Main.printGUI("[API][ERROR] No se pudieron obtener los retos: " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudieron obtener los retos: " + e.getMessage());
             return null;
         }
     }
 
     public ResponseLAB getStatus(int runID){
         
-        HttpClient http = HttpClient.newHttpClient();
-
         HttpRequest statusRequest = HttpRequest.newBuilder()
                 .uri(URI.create(this.api + "/runs/" + String.valueOf(runID)))
                 .header("Authorization", "Bearer " + this.token)
@@ -85,13 +83,13 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(statusRequest, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(statusRequest, HttpResponse.BodyHandlers.ofString());
         
             try{
                 validateResponse(responseHTTP);
             }
             catch (Exception e){
-                Main.printGUI("[API][ERROR] " + e.getMessage());
+                Main.printConsole("[API][ERROR] " + e.getMessage());
                 return null;
             }
 
@@ -100,14 +98,13 @@ public class ConexAPI {
             return new ResponseLAB(responseString);
         }
         catch (Exception e){
-            Main.printGUI("[API][ERROR] No se pudo obtener el estado de la run: " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudo obtener el estado de la run: " + e.getMessage());
             return null;
         }
     }
 
     public ResponseLAB startChallenge(int challengeId){
         
-        HttpClient http = HttpClient.newHttpClient();
         String body = "{\"challengeId\":" + challengeId + "}";
 
         HttpRequest start = HttpRequest.newBuilder()
@@ -118,13 +115,13 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(start, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(start, HttpResponse.BodyHandlers.ofString());
             
             try{
                 validateResponse(responseHTTP);
             }
             catch (Exception e){
-                Main.printGUI("[API][ERROR] " + e.getMessage());
+                Main.printConsole("[API][ERROR] " + e.getMessage());
                 return null;
             }
             
@@ -140,15 +137,13 @@ public class ConexAPI {
             return response;
         }
         catch (Exception e){
-            Main.printGUI("[API][ERROR] No se pudo iniciar el reto " + challengeId + ": " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudo iniciar el reto " + challengeId + ": " + e.getMessage());
             return null;
         }
     }
 
     public ResponseLAB getSensor(int runID, String sensorId, int... agentId){
         
-        HttpClient http = HttpClient.newHttpClient();
-
         String urlString = this.api + "/runs/" + String.valueOf(runID);
         
         if(agentId.length == 1){
@@ -166,13 +161,13 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             
             try{
                 validateResponse(responseHTTP);
             }
             catch (Exception e){
-                Main.printGUI("[API][ERROR] " + e.getMessage());
+                Main.printConsole("[API][ERROR] " + e.getMessage());
                 return null;
             }
 
@@ -181,14 +176,13 @@ public class ConexAPI {
             return new ResponseLAB(responseString);
         }
         catch (Exception e){
-            Main.printGUI("[API][ERROR] No se pudo leer el sensor " + sensorId + ": " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudo leer el sensor " + sensorId + ": " + e.getMessage());
             return null;
         }
     }
 
     public ResponseLAB executeAction(int runID, String actionCode, int... agentId){
         
-        HttpClient http = HttpClient.newHttpClient();
         
         String urlString = this.api + "/runs/" + String.valueOf(runID);
         
@@ -208,12 +202,12 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             try{
                 validateResponse(responseHTTP);
             }
             catch (Exception e){
-                Main.printGUI("[API][ERROR] " + e.getMessage());
+                Main.printConsole("[API][ERROR] " + e.getMessage());
                 return null;
             }
 
@@ -222,14 +216,13 @@ public class ConexAPI {
             return new ResponseLAB(responseString);
         }
         catch (Exception e){
-            Main.printGUI("[API][ERROR] No se pudo ejecutar la acción " + actionCode + ": " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudo ejecutar la acción " + actionCode + ": " + e.getMessage());
             return null;
         }
     }
     
     public ResponseLAB executeAction(int runID, int agentId, String actionCode, String kind, int... objectiveID){
         
-        HttpClient http = HttpClient.newHttpClient();
 
         JsonObject body = new JsonObject();
         body.addProperty("actionCode", actionCode);
@@ -258,12 +251,12 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             try{
                 validateResponse(responseHTTP);
             }
             catch (Exception e){
-                Main.printGUI("[API][ERROR] " + e.getMessage());
+                Main.printConsole("[API][ERROR] " + e.getMessage());
                 return null;
             }
 
@@ -272,7 +265,7 @@ public class ConexAPI {
             return new ResponseLAB(responseString);
         }
         catch (Exception e){
-            Main.printGUI("[API][ERROR] No se pudo ejecutar la acción " + actionCode + ": " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudo ejecutar la acción " + actionCode + ": " + e.getMessage());
             return null;
         }
     }
@@ -280,8 +273,6 @@ public class ConexAPI {
 
     public ResponseLAB closeChallenge(int runID){
         
-        HttpClient http = HttpClient.newHttpClient();
-
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(this.api + "/runs/" + String.valueOf(runID)+ "/close"))
                 .header("Authorization", "Bearer " + this.token)
@@ -289,13 +280,13 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             
             try{
                 validateResponse(responseHTTP);
             }
             catch (Exception e){
-                Main.printGUI("[API][ERROR] " + e.getMessage());
+                Main.printConsole("[API][ERROR] " + e.getMessage());
                 return null;
             }
 
@@ -304,7 +295,35 @@ public class ConexAPI {
             return new ResponseLAB(responseString);
         }
         catch (Exception e){
-            Main.printGUI("[API][ERROR] No se pudo cerrar la run " + runID + ": " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudo cerrar la run " + runID + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    public ResponseLAB getLastActionResult(int runID, int agentId) {
+        return readActionResult(runID, agentId, "last");
+    }
+
+    public ResponseLAB getActionResult(int runID, int agentId, int actionId) {
+        return readActionResult(runID, agentId, Integer.toString(actionId));
+    }
+
+    private ResponseLAB readActionResult(int runID, int agentId, String action) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(api + "/runs/" + runID + "/agents/" + agentId + "/actions/" + action))
+                .header("Authorization", "Bearer " + token)
+                .GET()
+                .build();
+        try {
+            HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            validateResponse(response);
+            return new ResponseLAB(response.body());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            Main.printConsole("[API][ERROR] Consulta de acción interrumpida.");
+            return null;
+        } catch (Exception e) {
+            Main.printConsole("[API][ERROR] No se pudo recuperar el resultado de la acción: " + e.getMessage());
             return null;
         }
     }
@@ -320,8 +339,6 @@ public class ConexAPI {
     */
     public ResponseLAB getAgentInfo(int challengeID){
         
-        HttpClient http = HttpClient.newHttpClient();
-
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create(this.api + "/challenges/" + String.valueOf(challengeID)))
             .header("Authorization", "Bearer " + this.token)
@@ -329,13 +346,13 @@ public class ConexAPI {
             .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             
             try{
                 validateResponse(responseHTTP);
             }
             catch (Exception e){
-                Main.printGUI("[API][ERROR] " + e.getMessage());
+                Main.printConsole("[API][ERROR] " + e.getMessage());
                 return null;
             }
 
@@ -347,7 +364,7 @@ public class ConexAPI {
             return response;
         }
         catch (Exception e){
-            Main.printGUI("[API][ERROR] No se pudo obtener la información de la run " + challengeID + ": " + e.getMessage());
+            Main.printConsole("[API][ERROR] No se pudo obtener la información de la run " + challengeID + ": " + e.getMessage());
             return null;
         }
     }
