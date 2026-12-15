@@ -4,9 +4,9 @@ import common.RunStatus;
 import java.awt.Color;
 import entorno.Main;
 import java.awt.Font;
-import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
-import java.util.ArrayList;
+import java.util.Map;
+import common.Pair;
 import common.CellType;
 
 public class GUI extends javax.swing.JFrame {
@@ -14,11 +14,6 @@ public class GUI extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(GUI.class.getName());
     
     private static final Color UNKNOWN_CELL = new Color(27, 35, 47);
-    private static final Color FREE_CELL = new Color(27, 187, 47);
-    private static final Color WALL_CELL = new Color(100, 100, 100);
-    private static final Color AGENT_CELL = new Color(255, 35, 47);
-    private static final Color GOAL_CELL = new Color(255, 255, 47);
-    private static final Color CELL_BORDER = new Color(45, 55, 70);
     
     private static final Color BACKGROUND = new Color(13, 17, 24);
     private static final Color SURFACE = new Color(27, 35, 47);
@@ -27,7 +22,7 @@ public class GUI extends javax.swing.JFrame {
     private static final Color RED = new Color(255, 65, 75);
     
     private int challengeID = 1;
-    private final CellType[][] mapData = new CellType[Main.MAP_ROWS][Main.MAP_COL];
+    private final MapView mapView = new MapView();
     
     
     private void initComponentsCustom(){      
@@ -54,7 +49,8 @@ public class GUI extends javax.swing.JFrame {
         infoText.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         
         mapPanel.setBackground(UNKNOWN_CELL);
-        mapPanel.setDoubleBuffered(false);
+        mapPanel.setLayout(new java.awt.BorderLayout());
+        mapPanel.add(mapView, java.awt.BorderLayout.CENTER);
 
         // Swing usa colores claros por defecto en el contenedor y los controles.
         getContentPane().setBackground(BACKGROUND);
@@ -106,37 +102,15 @@ public class GUI extends javax.swing.JFrame {
         }
     }
     
-    public void updateMap(ArrayList<ArrayList<CellType>> data){
-        if(data == null || data.size() != Main.MAP_ROWS){
-            Main.printGUI("[GUI][ERROR] El mapa recibido tiene dimensiones incorrectas.");
-            return;
-        }
-        for(int i = 0; i < Main.MAP_ROWS; i++){
-            ArrayList<CellType> row = data.get(i);
-            if(row == null || row.size() != Main.MAP_COL){
-                Main.printGUI("[GUI][ERROR] El mapa recibido tiene dimensiones incorrectas.");
-                return;
-            }
-            for(int j = 0; j < Main.MAP_COL; j++) mapData[i][j] = row.get(j);
-        }
-        mapPanel.repaint();
+    public void updateMap(Map<Pair<Integer, Integer>, CellType> map,
+            Pair<Integer, Integer> agentPosition) {
+        mapView.updateMap(map, agentPosition);
     }
-    
+
     public void updateInfo(String info){
         infoText.setText(info);
     }
 
-    private static Color getCellColor(CellType type) {
-        return switch (type) {
-            case WALL -> WALL_CELL;
-            case FREE -> FREE_CELL;
-            case AGENT -> AGENT_CELL;
-            case GOAL -> GOAL_CELL;
-            case UNKNOWN -> UNKNOWN_CELL;
-        };
-    }
-    
-    
     /**
      * Creates new form GUI2
      */
@@ -159,54 +133,7 @@ public class GUI extends javax.swing.JFrame {
         challengeSelector = new javax.swing.JComboBox<>();
         startButton = new javax.swing.JButton();
         stopButton = new javax.swing.JButton();
-        mapPanel = new javax.swing.JPanel(){
-            @Override
-            protected void paintComponent(java.awt.Graphics g) {
-                super.paintComponent(g);
-                int width = getWidth();
-                int height = getHeight();
-                g.setColor(UNKNOWN_CELL);
-                g.fillRect(0, 0, width, height);
-                if (width <= 0 || height <= 0) return;
-
-                // Dibuja el mapa centrado con celdas cuadradas.
-                double cellSize = Math.min((double) width / Main.MAP_COL,
-                        (double) height / Main.MAP_ROWS);
-                double mapWidth = cellSize * Main.MAP_COL;
-                double mapHeight = cellSize * Main.MAP_ROWS;
-                double offsetX = (width - mapWidth) / 2.0;
-                double offsetY = (height - mapHeight) / 2.0;
-
-                for (int row = 0; row < Main.MAP_ROWS; row++) {
-                    int y = (int) Math.round(offsetY + row * cellSize);
-                    int cellHeight = (int) Math.round(offsetY + (row + 1) * cellSize) - y;
-                    for (int col = 0; col < Main.MAP_COL; col++) {
-                        CellType type = mapData[row][col];
-                        if (type != null && type != CellType.UNKNOWN) {
-                            int x = (int) Math.round(offsetX + col * cellSize);
-                            int cellWidth = (int) Math.round(offsetX + (col + 1) * cellSize) - x;
-                            g.setColor(getCellColor(type));
-                            g.fillRect(x, y, cellWidth, cellHeight);
-                        }
-                    }
-                }
-
-                // Dibuja cada límite compartido una sola vez.
-                g.setColor(CELL_BORDER);
-                int left = (int) Math.round(offsetX);
-                int right = (int) Math.round(offsetX + mapWidth);
-                int top = (int) Math.round(offsetY);
-                int bottom = (int) Math.round(offsetY + mapHeight);
-                for (int col = 0; col <= Main.MAP_COL; col++) {
-                    int x = (int) Math.round(offsetX + col * cellSize);
-                    g.drawLine(x, top, x, bottom);
-                }
-                for (int row = 0; row <= Main.MAP_ROWS; row++) {
-                    int y = (int) Math.round(offsetY + row * cellSize);
-                    g.drawLine(left, y, right, y);
-                }
-            }
-        };
+        mapPanel = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
         infoText = new javax.swing.JTextArea();
         jLabel1 = new javax.swing.JLabel();
@@ -313,8 +240,7 @@ public class GUI extends javax.swing.JFrame {
         
         
         if(runStatus != RunStatus.ACTIVE){        
-            for (int i = 0; i < Main.MAP_ROWS; i++) java.util.Arrays.fill(mapData[i], CellType.UNKNOWN);
-            mapPanel.repaint();
+            mapView.clearMap();
             Main.startChallenge(this.challengeID);
         }
         else{

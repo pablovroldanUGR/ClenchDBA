@@ -10,7 +10,6 @@ import jade.core.ProfileImpl;
 import jade.core.Runtime;
 import jade.wrapper.AgentContainer;
 import jade.wrapper.AgentController;
-import java.util.ArrayList;
 import java.util.Map;
 
 public class Main {
@@ -171,31 +170,8 @@ public class Main {
             return;
         }
         
-        //CALCULAMOS VENTANA VISIBLE DE LA GUI
-        int firstVisibleRow = agentPos.getFirst()- MAP_ROWS / 2;
-        int firstVisibleCol = agentPos.getSecond()- MAP_COL / 2;
-        ArrayList<ArrayList<CellType>> visibleMap = new ArrayList<>(MAP_ROWS);
-
-        for (int viewRow = 0; viewRow < MAP_ROWS; viewRow++) {
-            ArrayList<CellType> row = new ArrayList<>(MAP_COL);
-            int worldRow = firstVisibleRow + viewRow;
-
-            for (int viewCol = 0; viewCol < MAP_COL; viewCol++) {
-                int worldCol = firstVisibleCol + viewCol;
-                CellType cell = CellType.UNKNOWN;
-
-                // Position solo acepta coordenadas no negativas.
-                if (worldRow >= 0 && worldCol >= 0) {
-                    cell = map.getOrDefault(new Pair<>(worldRow, worldCol), CellType.UNKNOWN);
-                }
-
-                row.add(cell);
-            }
-
-            visibleMap.add(row);
-        }
-
-        gui.updateMap(visibleMap);
+        // La GUI recibe el mapa completo y decide qué zona mostrar según el zoom.
+        gui.updateMap(map, agentPos);
     }
     
     public static void updateInfo(String info){
