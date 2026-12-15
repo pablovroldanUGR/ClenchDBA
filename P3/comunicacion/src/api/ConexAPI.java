@@ -1,3 +1,5 @@
+// BUENA
+
 package api;
 
 import com.google.gson.JsonArray;
@@ -14,6 +16,8 @@ import common.Pair;
 import entorno.Main;
 
 public class ConexAPI {
+    
+    private static final HttpClient HTTP_CLIENT = HttpClient.newHttpClient();
     private String api;
     private String token;
     
@@ -31,8 +35,6 @@ public class ConexAPI {
     *. Se valida respuesta con try - catch y comprobando el codigo de respuesta
        -------------------------------------------- */
     public ArrayList<Pair<Integer, String>> getChallenges(){
-        
-        HttpClient http = HttpClient.newHttpClient();
 
         HttpRequest discovery = HttpRequest.newBuilder()
                 .uri(URI.create(this.api + "/challenges"))
@@ -41,7 +43,7 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(discovery, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(discovery, HttpResponse.BodyHandlers.ofString());
             
             // Comprobar que la respuesta HTTP es válida
             try{
@@ -76,8 +78,6 @@ public class ConexAPI {
 
     public ResponseLAB getStatus(int runID){
         
-        HttpClient http = HttpClient.newHttpClient();
-
         HttpRequest statusRequest = HttpRequest.newBuilder()
                 .uri(URI.create(this.api + "/runs/" + String.valueOf(runID)))
                 .header("Authorization", "Bearer " + this.token)
@@ -85,7 +85,7 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(statusRequest, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(statusRequest, HttpResponse.BodyHandlers.ofString());
         
             try{
                 validateResponse(responseHTTP);
@@ -106,8 +106,7 @@ public class ConexAPI {
     }
 
     public ResponseLAB startChallenge(int challengeId){
-        
-        HttpClient http = HttpClient.newHttpClient();
+
         String body = "{\"challengeId\":" + challengeId + "}";
 
         HttpRequest start = HttpRequest.newBuilder()
@@ -118,7 +117,7 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(start, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(start, HttpResponse.BodyHandlers.ofString());
             
             try{
                 validateResponse(responseHTTP);
@@ -147,8 +146,6 @@ public class ConexAPI {
 
     public ResponseLAB getSensor(int runID, String sensorId, int... agentId){
         
-        HttpClient http = HttpClient.newHttpClient();
-
         String urlString = this.api + "/runs/" + String.valueOf(runID);
         
         if(agentId.length == 1){
@@ -166,7 +163,7 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             
             try{
                 validateResponse(responseHTTP);
@@ -188,8 +185,6 @@ public class ConexAPI {
 
     public ResponseLAB executeAction(int runID, String actionCode, int... agentId){
         
-        HttpClient http = HttpClient.newHttpClient();
-        
         String urlString = this.api + "/runs/" + String.valueOf(runID);
         
         if(agentId.length == 1){
@@ -208,7 +203,7 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             try{
                 validateResponse(responseHTTP);
             }
@@ -229,8 +224,6 @@ public class ConexAPI {
     
     public ResponseLAB executeAction(int runID, int agentId, String actionCode, String kind, int... objectiveID){
         
-        HttpClient http = HttpClient.newHttpClient();
-
         JsonObject body = new JsonObject();
         body.addProperty("actionCode", actionCode);
         
@@ -258,7 +251,7 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             try{
                 validateResponse(responseHTTP);
             }
@@ -280,8 +273,6 @@ public class ConexAPI {
 
     public ResponseLAB closeChallenge(int runID){
         
-        HttpClient http = HttpClient.newHttpClient();
-
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(this.api + "/runs/" + String.valueOf(runID)+ "/close"))
                 .header("Authorization", "Bearer " + this.token)
@@ -289,7 +280,7 @@ public class ConexAPI {
                 .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             
             try{
                 validateResponse(responseHTTP);
@@ -319,8 +310,6 @@ public class ConexAPI {
     * Método que utilizan los agentes para saber su id, acciones posibles...
     */
     public ResponseLAB getAgentInfo(int challengeID){
-        
-        HttpClient http = HttpClient.newHttpClient();
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create(this.api + "/challenges/" + String.valueOf(challengeID)))
@@ -329,7 +318,7 @@ public class ConexAPI {
             .build();
         
         try{
-            HttpResponse<String> responseHTTP = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> responseHTTP = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             
             try{
                 validateResponse(responseHTTP);
