@@ -39,6 +39,7 @@ public class BHSearcherGetObjective extends OneShotBehaviour {
         }
 
         this.searcher.searching = !this.searcher.currentObjective.kind.equals("CABIN");
+        searcher.printMessage("Objetivo recibido: " + this.searcher.currentObjective.toString() + ". Gracias Rodolfo");
     }
 
     private boolean checkMessage(ACLMessage reply) {

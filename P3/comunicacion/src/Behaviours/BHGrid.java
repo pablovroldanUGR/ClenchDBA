@@ -264,6 +264,12 @@ public class BHGrid extends Behaviour {
 
     @Override
     public int onEnd() {
+        if (myAgent instanceof AgentSearcher
+                && grid.runStatus == RunStatus.ACTIVE
+                && position.equals(objetivo)) {
+            ((AgentGrid) myAgent).printMessage("Objetivo alcanzado en " + objetivo);
+        }
+
         if (grid.runStatus == RunStatus.SUCCEEDED) {
             ((AgentGrid) myAgent).printMessage("RETO COMPLETADO");
             exitCode = 1;

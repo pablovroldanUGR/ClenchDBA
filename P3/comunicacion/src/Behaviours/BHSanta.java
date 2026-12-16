@@ -61,7 +61,8 @@ public class BHSanta extends Behaviour {
         message.addReceiver(searcher);
         message.setConversationId(AgentSearcher.CONVERSATION_ID_SANTA);
         message.setContent(wrapSantaMessage("Quiero un buscador"));
-
+        
+        santa.printMessage("Necesito un pobre desgraciado que busque por mi");
         santa.send(message);
         
 
@@ -99,7 +100,7 @@ public class BHSanta extends Behaviour {
             state = State.START_MISSION;
         }
         else {
-            this.santa.printMessage("El buscador no ha sido bueno.");
+            this.santa.printMessage("El buscador NO ha sido bueno.");
             santa.doDelete();
         }
     }
@@ -110,6 +111,7 @@ public class BHSanta extends Behaviour {
         reply.setPerformative(ACLMessage.ACCEPT_PROPOSAL);
         reply.setContent(wrapSantaMessage("Empieza a buscar"));
         
+        santa.printMessage("Venga fiera, empieza la mision");
         santa.send(reply);
         
         
@@ -138,7 +140,7 @@ public class BHSanta extends Behaviour {
     }
     
     private void verifyDelivery(){
-        this.santa.printMessage("Buscador ha terminado. Verificando si ha acabado con la API...");
+        this.santa.printMessage("Buscador me ha dicho que ha terminado, voy a ver si esta en la cabaña...");
         
         this.environment.deliverValidation();
         
@@ -149,6 +151,7 @@ public class BHSanta extends Behaviour {
             reply.setPerformative(ACLMessage.INFORM);
             reply.setContent(wrapSantaMessage("HoHoHo!"));
             
+            santa.printMessage("Parece que ha llegado");
             santa.send(reply);
             
             state = State.FINISHED;

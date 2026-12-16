@@ -48,6 +48,8 @@ public class BHObjectiveConfirm extends OneShotBehaviour{
                 searcher.printMessage("[ERROR]: Error al cerrar la run (cerrada por performativa de rudolph->buscador incorrecta)");
                 searcher.doDelete();
             }
+        } else {
+            searcher.printMessage("Rescate confirmado para el objetivo " + searcher.currentObjective.id + ". PERFESTO BROTHA");
         }
     }
 }   
