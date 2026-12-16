@@ -30,7 +30,7 @@ public class EnvironmentThermo extends Environment{
             ResponseLAB response = api.getSensor(this.runID, this.SENSOR_LIMITS);
             
             if(response != null){
-                this.runStatus = response.runStatus;
+                updateRunStatus(response); // TIEMPO
                 this.limits.setFirst(Double.valueOf(response.value.get("lower")));
                 this.limits.setSecond(Double.valueOf(response.value.get("upper")));
             }
@@ -55,7 +55,7 @@ public class EnvironmentThermo extends Environment{
             ResponseLAB response = api.getSensor(this.runID, this.SENSOR_TEMP);
 
             if(response != null){
-                this.runStatus = response.runStatus;
+                updateRunStatus(response); // TIEMPO
                 this.temperature = Double.valueOf(response.value.get("celsius"));
             }
         }
@@ -71,7 +71,7 @@ public class EnvironmentThermo extends Environment{
             ResponseLAB response = api.getSensor(this.runID, this.SENSOR_TARGET);
             
             if(response != null){
-                this.runStatus = response.runStatus;
+                updateRunStatus(response); // TIEMPO
                 this.target = Double.valueOf(response.value.get("celsius"));
             }
         }
@@ -87,7 +87,7 @@ public class EnvironmentThermo extends Environment{
             ResponseLAB response = api.executeAction(this.runID, this.ACTION_ON);
             
             if(response != null){
-                this.runStatus = response.runStatus;
+                updateRunStatus(response); // TIEMPO
             }
         }
         else{
@@ -100,7 +100,7 @@ public class EnvironmentThermo extends Environment{
             ResponseLAB response = api.executeAction(this.runID, this.ACTION_OFF);
             
             if(response != null){
-                this.runStatus = response.runStatus;
+                updateRunStatus(response); // TIEMPO
             }
         }
         else{

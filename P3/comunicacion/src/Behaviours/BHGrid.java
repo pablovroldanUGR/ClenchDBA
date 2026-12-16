@@ -42,7 +42,6 @@ public class BHGrid extends Behaviour {
         grid = (EnvironmentGrid) ((AgentGrid) myAgent).environment;
 
         try {
-            grid.checkStatus();
 
             if (grid.runStatus == RunStatus.ACTIVE) {
                 position = grid.getPos();

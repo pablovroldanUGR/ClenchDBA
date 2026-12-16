@@ -17,7 +17,7 @@ public class AgentGrid extends BasicAgent{
         this.name = "[GRID][AGENTE]: ";
         this.environment = Environment.getInstance("Grid");
 
-        energy = ((EnvironmentGrid) this.environment).getEnergyLeft();
+        this.energy = ((EnvironmentGrid) this.environment).getEnergyLeft();
         
         printMessage("Agente Grid Iniciado");
         addBehaviour(new BHGrid());

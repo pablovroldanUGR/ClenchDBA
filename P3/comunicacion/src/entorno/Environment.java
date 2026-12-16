@@ -15,6 +15,13 @@ public abstract class Environment {
     public RunStatus runStatus;
     protected int runID;
     protected int challengeID;
+    private static final long STEP_RATE_INTERVAL_NANOS = 1_000_000_000L; // TIEMPO
+    private long runStartedAtNanos; // TIEMPO
+    private long lastStepRateAtNanos; // TIEMPO
+    private long totalAppliedSteps; // TIEMPO
+    private long appliedStepsInInterval; // TIEMPO
+    private boolean runTimerStarted; // TIEMPO
+    private boolean runDurationReported; // TIEMPO
     
     protected Map<String, AgentResponse> agents;
 
@@ -60,7 +67,13 @@ public abstract class Environment {
             if(responseInfo != null && responseInfo.runId != -1){
                 resetEnvironment();
                 this.runID = responseInfo.runId;
-                this.runStatus = responseInfo.runStatus;
+                this.runStartedAtNanos = System.nanoTime(); // TIEMPO
+                this.lastStepRateAtNanos = this.runStartedAtNanos; // TIEMPO
+                this.totalAppliedSteps = 0; // TIEMPO
+                this.appliedStepsInInterval = 0; // TIEMPO
+                this.runTimerStarted = true; // TIEMPO
+                this.runDurationReported = false; // TIEMPO
+                updateRunStatus(responseInfo.runStatus); // TIEMPO
                 this.agents = responseInfo.agents;
                 Main.printGUI("[RUN][STARTED] Reto " + this.challengeID + " (run " + this.runID + ")");
             } else {
@@ -87,7 +100,7 @@ public abstract class Environment {
             throw new IOException("La API devolvió el estado de otra run.");
         }
 
-        this.runStatus = runInfo.runStatus;
+        updateRunStatus(runInfo.runStatus); // TIEMPO
         
         
         if(this.runStatus == RunStatus.SUCCEEDED){
@@ -105,6 +118,60 @@ public abstract class Environment {
         return this.runID;
     }
 
+    protected synchronized void updateRunStatus(ResponseLAB response) { // TIEMPO
+        if (response == null) { // TIEMPO
+            return;
+        }
+
+        if ("APPLIED".equals(response.actionStatus)) { // TIEMPO
+            totalAppliedSteps++; // TIEMPO
+            appliedStepsInInterval++; // TIEMPO
+        }
+        updateRunStatus(response.runStatus); // TIEMPO
+    }
+
+    protected synchronized void updateRunStatus(RunStatus status) { // TIEMPO
+        this.runStatus = status; // TIEMPO
+
+        if (!runTimerStarted || runDurationReported || status == null) { // TIEMPO
+            return; // TIEMPO
+        }
+
+        boolean terminal = status != RunStatus.ACTIVE && status != RunStatus.UNINITALIZED; // TIEMPO
+        reportStepRateIfDue(terminal); // TIEMPO
+        if (!terminal) { // TIEMPO
+            return; // TIEMPO
+        }
+
+        long elapsedNanos = System.nanoTime() - runStartedAtNanos; // TIEMPO
+        double elapsedSeconds = elapsedNanos / 1_000_000_000.0; // TIEMPO
+        double elapsedMinutes = elapsedSeconds / 60.0; // TIEMPO
+        double averageStepsPerSecond = totalAppliedSteps / elapsedSeconds; // TIEMPO
+        Main.printGUI(String.format(java.util.Locale.ROOT, // TIEMPO
+                "[RUN][TIME] Reto %d (run %d) terminó con estado %s. Duración: %.3f s (%.3f min); pasos: %d; media: %.2f pasos/s.", // TIEMPO
+                challengeID, runID, status, elapsedSeconds, elapsedMinutes, totalAppliedSteps, averageStepsPerSecond)); // TIEMPO
+        runDurationReported = true; // TIEMPO
+    }
+
+    private synchronized void reportStepRateIfDue(boolean force) { // TIEMPO
+        long now = System.nanoTime(); // TIEMPO
+        long intervalNanos = now - lastStepRateAtNanos; // TIEMPO
+        if (!force && intervalNanos < STEP_RATE_INTERVAL_NANOS) { // TIEMPO
+            return; // TIEMPO
+        }
+
+        double intervalSeconds = intervalNanos / 1_000_000_000.0; // TIEMPO
+        if (intervalSeconds <= 0) { // TIEMPO
+            return; // TIEMPO
+        }
+
+        double stepsPerSecond = appliedStepsInInterval / intervalSeconds; // TIEMPO
+        Main.printGUI(String.format(java.util.Locale.ROOT, // TIEMPO
+                "[RUN][RATE] Reto %d (run %d): %.2f pasos/s.", challengeID, runID, stepsPerSecond)); // TIEMPO
+        appliedStepsInInterval = 0; // TIEMPO
+        lastStepRateAtNanos = now; // TIEMPO
+    }
+
     public RunStatus closeRun() throws IOException, InterruptedException {
         
         if (this.runID == -1) {
@@ -118,7 +185,7 @@ public abstract class Environment {
             throw new IOException("La respuesta de cierre no contiene un estado válido.");
         }
 
-        this.runStatus = responseInfo.runStatus;
+        updateRunStatus(responseInfo.runStatus); // TIEMPO
         Main.printGUI("[RUN][CLOSED] Run " + this.runID + " cerrada con estado " + this.runStatus + ".");
 
         return this.runStatus;

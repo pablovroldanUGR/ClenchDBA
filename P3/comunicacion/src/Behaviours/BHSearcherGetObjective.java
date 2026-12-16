@@ -12,7 +12,7 @@ public class BHSearcherGetObjective extends OneShotBehaviour {
 
     @Override
     public void action() {
-        
+
         try {
             searcher = (AgentSearcher) myAgent;
             this.environment = (EnviromentChristmasRescue) searcher.environment;
@@ -22,7 +22,7 @@ public class BHSearcherGetObjective extends OneShotBehaviour {
             searcher.doDelete();
         }
     }
-    
+
     private void getObjective() {
         ACLMessage message = new ACLMessage(ACLMessage.QUERY_REF);
 
@@ -31,30 +31,37 @@ public class BHSearcherGetObjective extends OneShotBehaviour {
         message.setContent(this.searcher.currentObjective.toString());
 
         searcher.send(message);
-        
 
         ACLMessage reply = searcher.blockingReceive();
-        
-        
-        checkMessage(reply);
-        
+
+        if (!checkMessage(reply)) {
+            return;
+        }
+
         this.searcher.searching = !this.searcher.currentObjective.kind.equals("CABIN");
     }
-    
-    private void checkMessage(ACLMessage reply){
+
+    private boolean checkMessage(ACLMessage reply) {
         if (reply.getConversationId().equals(AgentSearcher.CONVERSATION_ID_RUDOLPH) && reply.getPerformative() == ACLMessage.INFORM_REF) {
             String content = reply.getContent();
             this.searcher.currentObjective.fromString(content);
-        }
-        else{
+            return true;
+        } else if (reply.getConversationId().equals(AgentSearcher.CONVERSATION_ID_RUDOLPH)
+                && reply.getPerformative() == ACLMessage.FAILURE) {
+            searcher.printMessage(reply.getContent());
+            searcher.searching = false;
+            searcher.doDelete();
+            return false;
+        } else {
             searcher.printMessage("Respuesta de Rudolph incorrecta. (BHSearcherGetObjective)");
-            try{
+            searcher.searching = false;
+            try {
                 environment.closeRun();
-            }
-            catch (Exception e){
+            } catch (Exception e) {
                 searcher.printMessage("[ERROR]: Error al cerrar la run (cerrada por performativa de rudolph->buscador incorrecta)");
-                searcher.doDelete();
             }
+            searcher.doDelete();
+            return false;
         }
     }
 }

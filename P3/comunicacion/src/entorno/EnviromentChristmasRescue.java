@@ -40,18 +40,17 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     // ---------------------------------------------
     // -------  EL BUSCADOR ESTA  HEREDADO  --------
     // ---------------------------------------------
-
     // ---------------------------------------------
     // ----------------  RUDOLPH  ------------------
     // ---------------------------------------------
     // ACTIONS 
     public void getFirstObjective() {
-        
+
         if (this.runID != -1) {
 
             ResponseLAB response = api.executeAction(runID, super.agents.get(ROL_RUDOLPH).agentID, ACTION_NEXT_OBJECTIVE, "FIRST");
             if (response != null) {
-                this.runStatus = response.runStatus;
+                updateRunStatus(response); // TIEMPO
             }
         } else {
             Main.printGUI(this.envName + "[ERROR] No se pudo confirmar el primer objetivo: no hay una run iniciada.");
@@ -59,17 +58,16 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     }
 
     public RunStatus confirmRescue(int objectiveId) {
-        
+
         if (this.runID != -1) {
             ResponseLAB response = api.executeAction(runID, super.agents.get(ROL_RUDOLPH).agentID, ACTION_NEXT_OBJECTIVE, "CONFIRM", objectiveId);
             if (response != null) {
-                this.runStatus = response.runStatus;
-                
-                if(this.runStatus != RunStatus.ACTIVE){
-                    try{
+                updateRunStatus(response); // TIEMPO
+
+                if (this.runStatus != RunStatus.ACTIVE) {
+                    try {
                         closeRun();
-                    }
-                    catch (Exception e){
+                    } catch (Exception e) {
                         Main.printGUI("[CHRISTMAS RESCUE][ERROR] " + e.getMessage());
                     }
                 }
@@ -77,7 +75,7 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
         } else {
             Main.printGUI(this.envName + "[ERROR] No se pudo confirmar el rescate del reno: no hay una run iniciada.");
         }
-        
+
         return this.runStatus;
     }
 
@@ -88,7 +86,7 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
             ResponseLAB response = api.getSensor(runID, SENSOR_GET_OBJECTIVE, super.agents.get(ROL_RUDOLPH).agentID);
             if (response != null) {
 
-                this.runStatus = response.runStatus;
+                updateRunStatus(response); // TIEMPO
 
                 String kind = response.value.get("kind");
                 Pair<Integer, Integer> objectivePos = new Pair<>(Integer.parseInt(response.value.get("y")) + 1, Integer.parseInt(response.value.get("x")) + 1);
@@ -96,12 +94,16 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
 
                 this.current_target = new ChristmasObjective(kind, objectivePos, id);
                 this.current_target_pos = this.current_target.pos;
-                
+
                 this.setCell(objectivePos.getFirst(), objectivePos.getSecond(), CellType.GOAL);
             } else {
+                this.current_target = null;
+                this.current_target_pos = new Pair<>(-1, -1);
                 Main.printGUI(this.envName + "[ERROR] Algo salio mal buscando el objetivo (RUDOLPH). Response = null ");
             }
         } else {
+            this.current_target = null;
+            this.current_target_pos = new Pair<>(-1, -1);
             Main.printGUI(this.envName + "[ERROR] No se puede leer el objetivo: no hay una run iniciada.");
         }
 
@@ -110,55 +112,43 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
 
     @Override
     public Pair<Integer, Integer> getTargetPos() {
-        if (this.runID != -1) {
 
-            this.getCurrentObjective();
-
-            if (this.current_target == null || this.current_target.pos == null
-                    || this.current_target.pos.getFirst() == null
-                    || this.current_target.pos.getSecond() == null) {
-                return null;
-            }
-
-        } else {
-            Main.printGUI(this.envName + "[ERROR] No se puede leer el objetivo: no hay una run iniciada.");
-            return null;
+        if (isValidGridPos(this.current_target_pos.getFirst(), this.current_target_pos.getSecond())) {
+            return this.current_target_pos;
         }
 
-        return this.current_target.pos;
+        return new Pair<>(-1, -1);
     }
 
     // ---------------------------------------------
     // -----------------  SANTA  -------------------
     // ---------------------------------------------
-    
-    public void searcherValidation(){
-        
+    public void searcherValidation() {
+
         if (this.runID != -1) {
             ResponseLAB response = api.executeAction(runID, ACTION_VALIDATE, super.agents.get(ROL_SANTA).agentID);
             if (response != null) {
-                this.runStatus = response.runStatus;
+                updateRunStatus(response); // TIEMPO
             }
-            if(this.runStatus == RunStatus.FAILED){
-                try{
+            if (this.runStatus == RunStatus.FAILED) {
+                try {
                     closeRun();
-                }
-                catch (Exception e){
+                } catch (Exception e) {
                     Main.printGUI("[CHRISTMAS RESCUE][ERROR] " + e.getMessage());
                 }
             }
-            
+
         } else {
             Main.printGUI(this.envName + "[ERROR] No se pudo validar candidato: no hay una run iniciada.");
         }
     }
 
     public void deliverValidation() {
-        
+
         if (this.runID != -1) {
             ResponseLAB response = api.executeAction(runID, ACTION_DELIVER, super.agents.get(ROL_SANTA).agentID);
             if (response != null) {
-                this.runStatus = response.runStatus;
+                updateRunStatus(response); // TIEMPO
             }
         } else {
             Main.printGUI(this.envName + "[ERROR] No se pudo validar entrega final: no hay una run iniciada.");
@@ -171,10 +161,14 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     @Override
     public String toString() {
 
+        if (current_target == null) {
+            return "Challenge:" + this.challengeID + "\nObjetivo actual: no disponible";
+        }
+
         return "Challenge:" + this.challengeID + "\n" + "Posición Buscador: " + this.position.toString() + " \n"
                 + "Objetivo actual : \n"
-                + "\tTipo:" + current_target.kind + " \n" 
-                + "\tID:" + current_target.id + " \n" 
+                + "\tTipo:" + current_target.kind + " \n"
+                + "\tID:" + current_target.id + " \n"
                 + "\tPosición:" + current_target.pos.toString() + " \n"
                 + "Energía: " + this.energy_left;
     }
@@ -187,7 +181,7 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
     @Override
     protected void getActionsAndSensors() {
         super.getActionsAndSensors();
-        
+
         for (String key : super.agents.keySet()) {
             if (key.equals(ROL_RUDOLPH)) {
                 for (String code : super.agents.get(key).actionCodes) {
@@ -215,6 +209,6 @@ public class EnviromentChristmasRescue extends EnvironmentGrid {
                 }
             }
         }
-        
+
     }
 }

@@ -9,12 +9,13 @@ import jade.core.behaviours.CyclicBehaviour;
 import jade.lang.acl.ACLMessage;
 
 public class BHRudolph extends CyclicBehaviour {
+
     // Para confirmar mensaje de buscador pidiendo confirmación de llegada a objetivo
     private static final String CONFIRM_REQUEST = "supuestamente he llegado, mira aveh";
 
     private EnviromentChristmasRescue environment;
     private AgentRudolph rudolph;
-    
+
     private ChristmasObjective currentObjective = new ChristmasObjective();
 
     @Override
@@ -22,99 +23,108 @@ public class BHRudolph extends CyclicBehaviour {
         rudolph = (AgentRudolph) myAgent;
         environment = (EnviromentChristmasRescue) rudolph.environment;
         
-        checkObjective();
+        // Devolvera un booleando para comprobar que el objetivo es correcto
+        if(!checkObjective()){
+            return;
+        }
         confirmObjective();
     }
-    
-    private void checkObjective(){
+
+    private boolean checkObjective() {
         ACLMessage request = rudolph.blockingReceive();
-        
-        
+
         checkMessage(request);
-        
-        
-        if(this.currentObjective.kind.equals("FIRST")){
+
+        if (this.currentObjective.kind.equals("FIRST")) {
             environment.getFirstObjective();
         }
-        
+
         this.currentObjective = environment.getCurrentObjective();
-        
+
+        if (this.currentObjective == null) {
+            try {
+                environment.closeRun();
+            } catch (Exception e) {
+                rudolph.printMessage("[ERROR] No se pudo cerrar la run: " + e.getMessage());
+            }
+
+            ACLMessage reply = request.createReply();
+            reply.setPerformative(ACLMessage.FAILURE);
+            reply.setContent("No se pudo leer el objetivo");
+            rudolph.send(reply);
+            return false;
+        }
+
         ACLMessage reply = request.createReply();
         reply.setPerformative(ACLMessage.INFORM_REF);
         reply.setContent(this.currentObjective.toString());
-        
+
         rudolph.send(reply);
         
+        return true;
+
     }
-    
-    private void confirmObjective(){
+
+    private void confirmObjective() {
         ACLMessage request = rudolph.blockingReceive();
-        
-        
+
         checkMessage(request, CONFIRM_REQUEST);
-        
+
         RunStatus successfull = environment.confirmRescue(this.currentObjective.id);
-        
-        if (successfull == RunStatus.ACTIVE){
+
+        if (successfull == RunStatus.ACTIVE) {
             ACLMessage reply = request.createReply();
             reply.setPerformative(ACLMessage.INFORM_REF);
             // El buscador espera esta respuesta antes de pedir el siguiente objetivo.
             rudolph.send(reply);
-        }
-        else{
+        } else {
             rudolph.printMessage("Tipo de mensaje de buscador incorrecto. (confirmObjective, BHRudolph)");
-            try{
+            try {
                 environment.closeRun();
-            }
-            catch (Exception e){
+            } catch (Exception e) {
                 rudolph.printMessage("[ERROR]: Error al cerrar la run (cerrada porque buscador ha pedido siguiente objetivo sin estar en uno)");
                 rudolph.doDelete();
             }
         }
     }
-    
-    private void checkMessage(ACLMessage msg){
-        
+
+    private void checkMessage(ACLMessage msg) {
+
         if (msg.getConversationId().equals(AgentSearcher.CONVERSATION_ID_RUDOLPH) && msg.getPerformative() == ACLMessage.QUERY_REF) {
             String content = msg.getContent();
-            
+
             currentObjective.fromString(content);
-        }
-        else{
+        } else {
             rudolph.printMessage("Tipo de mensaje de buscador incorrecto. (checkMessage, BHRudolph)");
-            try{
+            try {
                 environment.closeRun();
-            }
-            catch (Exception e){
+            } catch (Exception e) {
                 rudolph.printMessage("[ERROR]: Error al cerrar la run (cerrada por performativa de buscador->rudolph incorrecta)");
                 rudolph.doDelete();
             }
         }
     }
-    
-    private void checkMessage(ACLMessage msg, String expectedContent){
-        
+
+    private void checkMessage(ACLMessage msg, String expectedContent) {
+
         if (msg.getConversationId().equals(AgentSearcher.CONVERSATION_ID_RUDOLPH) && msg.getPerformative() == ACLMessage.QUERY_REF) {
             String content = msg.getContent();
-            
-            if(!content.equals(expectedContent)){
+
+            if (!content.equals(expectedContent)) {
                 rudolph.printMessage("Contenido del mensaje del buscador incorrecto. Esperaba: " + expectedContent);
                 rudolph.printMessage("Contenido encontrado: " + content);
-                try{
+                try {
                     environment.closeRun();
-                }
-                catch (Exception e){
+                } catch (Exception e) {
                     rudolph.printMessage("[ERROR]: Error al cerrar la run (cerrada por performativa de buscador->rudolph incorrecta)");
                     rudolph.doDelete();
                 }
             }
-        }
-        else{
+        } else {
             rudolph.printMessage("Tipo de mensaje de buscador incorrecto. (checkMessage, BHRudolph)");
-            try{
+            try {
                 environment.closeRun();
-            }
-            catch (Exception e){
+            } catch (Exception e) {
                 rudolph.printMessage("[ERROR]: Error al cerrar la run (cerrada por performativa de buscador->rudolph incorrecta)");
                 rudolph.doDelete();
             }
