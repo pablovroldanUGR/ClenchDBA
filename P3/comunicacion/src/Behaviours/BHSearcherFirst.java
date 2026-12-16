@@ -70,8 +70,9 @@ public class BHSearcherFirst extends OneShotBehaviour{
         proposal.setContent(translated);
         proposal.setConversationId(AgentSearcher.CONVERSATION_ID_SANTA);
         
-        searcher.send(proposal);
+        searcher.printMessage("Echada la oferta de Santa. A ver si me contrata...");
         
+        searcher.send(proposal);
     }
     
     private boolean wait_ok(){
@@ -99,7 +100,11 @@ public class BHSearcherFirst extends OneShotBehaviour{
                 searcher.printMessage("[ERROR]: Error al cerrar la run (cerrada por mensaje \"has sido bueno\" santa->buscador incorrecto)");
                 searcher.doDelete();
             }
+        } else{
+            searcher.printMessage("ME HAN CONTRATADO");
         }
+        
+        
 
         return true;
     }

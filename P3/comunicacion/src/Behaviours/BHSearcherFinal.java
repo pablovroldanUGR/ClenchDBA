@@ -31,6 +31,7 @@ public class BHSearcherFinal extends OneShotBehaviour{
         msg.setConversationId(searcher.CONVERSATION_ID_SANTA);
         msg.setContent(translated);
         
+        searcher.printMessage("AL FIN HE LLEGADO. Voy a informar a santa");
         searcher.send(msg);
         
     }
@@ -63,7 +64,7 @@ public class BHSearcherFinal extends OneShotBehaviour{
             }
         }
         else {
-            searcher.printMessage("He completado el reto. Santa me ha dicho: " + content);
+            searcher.printMessage("HE COMPLETADO EL RETO. Santa me ha dicho: " + content);
         }
     }
 }

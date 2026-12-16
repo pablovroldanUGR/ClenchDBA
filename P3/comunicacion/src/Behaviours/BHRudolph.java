@@ -37,6 +37,7 @@ public class BHRudolph extends CyclicBehaviour {
 
         if (this.currentObjective.kind.equals("FIRST")) {
             environment.getFirstObjective();
+            rudolph.printMessage("INICIANDO LA MISION PARA EL BUSCADOR...");
         }
 
         this.currentObjective = environment.getCurrentObjective();
@@ -58,7 +59,9 @@ public class BHRudolph extends CyclicBehaviour {
         ACLMessage reply = request.createReply();
         reply.setPerformative(ACLMessage.INFORM_REF);
         reply.setContent(this.currentObjective.toString());
-
+        
+        rudolph.printMessage("ENVIANDO OBJETIVO AL BUSCADOR...");
+        
         rudolph.send(reply);
         
         return true;
@@ -76,6 +79,7 @@ public class BHRudolph extends CyclicBehaviour {
             ACLMessage reply = request.createReply();
             reply.setPerformative(ACLMessage.INFORM_REF);
             // El buscador espera esta respuesta antes de pedir el siguiente objetivo.
+            rudolph.printMessage("Confirmada la recogida buscador, enseguida te busco el siguiente.");
             rudolph.send(reply);
         } else {
             rudolph.printMessage("Tipo de mensaje de buscador incorrecto. (confirmObjective, BHRudolph)");
